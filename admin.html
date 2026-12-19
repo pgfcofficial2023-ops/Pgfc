@@ -4328,6 +4328,1459 @@ console.info(
 
 // PGFC V3.0 PART 6 END
 
+// ==========================================
+// PGFC PHASE 2 - PART 2 START
+// OFFICIAL WEBSITE PUBLISHING SYSTEM
+// ==========================================
+
+const pgfcPublicModules = Object.freeze({
+
+  leadership: "public_leadership",
+
+  departments: "public_departments",
+
+  events: "public_events",
+
+  gallery: "public_gallery",
+
+  news: "public_news",
+
+  finance: "public_finance",
+
+  content: "public_content",
+
+  settings: "public_settings"
+
+});
+
+
+// ==========================================
+// PUBLIC DATA VALIDATION
+// ==========================================
+
+function pgfcValidatePublic(data, key) {
+
+  if (!data.title || data.title.length > 300) {
+
+    throw Error("Enter a valid public title.");
+
+  }
+
+  if (data.body.length > 20000) {
+
+    throw Error("Public content is too long.");
+
+  }
+
+  if (data.imageUrl) {
+
+    const url = new URL(data.imageUrl);
+
+    if (
+
+      url.protocol !== "https:" ||
+
+      data.imageUrl.length > 2048
+
+    ) {
+
+      throw Error("Enter a valid HTTPS image URL.");
+
+    }
+
+  }
+
+  if (
+
+    ["gallery", "leadership"].includes(key) &&
+
+    data.consent !== true
+
+  ) {
+
+    throw Error("Publication consent is required.");
+
+  }
+
+}
+
+
+// ==========================================
+// PUBLISH / UNPUBLISH FIRESTORE ACTION
+// ==========================================
+
+async function pgfcPublicationAction(
+
+  key,
+
+  id,
+
+  data,
+
+  action
+
+) {
+
+  const uid = requireAdmin();
+
+  if (!Object.hasOwn(pgfcPublicModules, key)) {
+
+    throw Error("This module cannot be published.");
+
+  }
+
+  if (!["publish", "unpublish"].includes(action)) {
+
+    throw Error("Invalid publication action.");
+
+  }
+
+  const publicRef = doc(
+
+    db,
+
+    pgfcPublicModules[key],
+
+    id
+
+  );
+
+  const batch = writeBatch(db);
+
+  if (action === "publish") {
+
+    pgfcValidatePublic(data, key);
+
+    batch.set(publicRef, {
+
+      ...data,
+
+      published: true,
+
+      publishedAt: serverTimestamp()
+
+    });
+
+  } else {
+
+    batch.delete(publicRef);
+
+  }
+
+  batch.set(
+
+    doc(collection(db, "activity")),
+
+    {
+
+      actor: uid,
+
+      module: key,
+
+      action: action,
+
+      target: id,
+
+      createdAt: serverTimestamp()
+
+    }
+
+  );
+
+  await batch.commit();
+
+  status(
+
+    action === "publish"
+
+      ? "Content published successfully."
+
+      : "Content unpublished successfully."
+
+  );
+
+}
+
+
+// ==========================================
+// PUBLICATION EDITOR
+// ==========================================
+
+async function pgfcOpenPublisher(
+
+  key,
+
+  record,
+
+  parent,
+
+  currentVersion
+
+) {
+
+  const uid = requireAdmin();
+
+  const original = record.data();
+
+  const panel = el(
+
+    "section",
+
+    undefined,
+
+    parent
+
+  );
+
+  panel.className = "panel";
+
+  panel.style.marginTop = "15px";
+
+  el(
+
+    "h2",
+
+    "Official Website Publishing",
+
+    panel
+
+  );
+
+  el(
+
+    "p",
+
+    "Only the information entered below will be public.",
+
+    panel
+
+  );
+
+  el(
+
+    "small",
+
+    "Do not enter private phone numbers, email addresses, financial transactions or personal information.",
+
+    panel
+
+  );
+
+  const state = el(
+
+    "p",
+
+    "Checking publication status...",
+
+    panel
+
+  );
+
+  let busy = false;
+
+  let existing = null;
+
+  try {
+
+    const snapshot = await getDoc(
+
+      doc(db, pgfcPublicModules[key], record.id)
+
+    );
+
+    if (snapshot.exists()) {
+
+      existing = snapshot.data();
+
+    }
+
+  } catch (error) {
+
+    state.textContent =
+
+      "Unable to check publication status.";
+
+    fail(error);
+
+    return;
+
+  }
+
+  if (
+
+    currentVersion !== version ||
+
+    auth.currentUser?.uid !== uid
+
+  ) {
+
+    panel.remove();
+
+    return;
+
+  }
+
+  state.textContent = existing?.published
+
+    ? "Status: Published"
+
+    : "Status: Draft / Not Published";
+
+  state.style.color = existing?.published
+
+    ? "#22C55E"
+
+    : "var(--accent)";
+
+
+// ==========================================
+// PUBLIC CONTENT FORM
+// ==========================================
+
+  const form = el(
+
+    "form",
+
+    undefined,
+
+    panel
+
+  );
+
+  function addField(
+
+    labelText,
+
+    value = "",
+
+    type = "text"
+
+  ) {
+
+    const label = el(
+
+      "label",
+
+      labelText,
+
+      form
+
+    );
+
+    const field = el(
+
+      type === "textarea"
+
+        ? "textarea"
+
+        : "input",
+
+      undefined,
+
+      label
+
+    );
+
+    if (type !== "textarea") {
+
+      field.type = type;
+
+    }
+
+    field.value = value;
+
+    field.style.width = "100%";
+
+    return field;
+
+  }
+
+  const titleInput = addField(
+
+    "Public Title",
+
+    existing?.title || ""
+
+  );
+
+  titleInput.required = true;
+
+  titleInput.maxLength = 300;
+
+  const bodyInput = addField(
+
+    "Public Description / Content",
+
+    existing?.body || "",
+
+    "textarea"
+
+  );
+
+  bodyInput.rows = 5;
+
+  bodyInput.maxLength = 20000;
+
+  const languageLabel = el(
+
+    "label",
+
+    "Publication Language",
+
+    form
+
+  );
+
+  const languageInput = el(
+
+    "select",
+
+    undefined,
+
+    languageLabel
+
+  );
+
+  for (const language of [
+
+    "Marathi",
+
+    "English",
+
+    "Hindi"
+
+  ]) {
+
+    const option = el(
+
+      "option",
+
+      language,
+
+      languageInput
+
+    );
+
+    option.value = language;
+
+  }
+
+  languageInput.value =
+
+    existing?.language || "Marathi";
+
+  const dateInput = addField(
+
+    "Public Date",
+
+    existing?.date || "",
+
+    "date"
+
+  );
+
+  const locationInput = addField(
+
+    "Public Location",
+
+    existing?.location || ""
+
+  );
+
+  const roleInput = addField(
+
+    "Public Designation",
+
+    existing?.role || ""
+
+  );
+
+  const imageInput = addField(
+
+    "Public Image URL (HTTPS)",
+
+    existing?.imageUrl || "",
+
+    "url"
+
+  );
+
+  imageInput.maxLength = 2048;
+
+
+// ==========================================
+// CONSENT VERIFICATION
+// ==========================================
+
+  const consentLabel = el(
+
+    "label",
+
+    undefined,
+
+    form
+
+  );
+
+  const consentInput = el(
+
+    "input",
+
+    undefined,
+
+    consentLabel
+
+  );
+
+  consentInput.type = "checkbox";
+
+  consentInput.checked = false;
+
+  consentInput.style.width = "auto";
+
+  el(
+
+    "span",
+
+    " I confirm that the required publication consent has been obtained.",
+
+    consentLabel
+
+  );
+
+  consentLabel.hidden =
+
+    !["gallery", "leadership"].includes(key);
+
+
+// ==========================================
+// PUBLIC DATA APPROVAL
+// ==========================================
+
+  const approvalLabel = el(
+
+    "label",
+
+    undefined,
+
+    form
+
+  );
+
+  const approvalInput = el(
+
+    "input",
+
+    undefined,
+
+    approvalLabel
+
+  );
+
+  approvalInput.type = "checkbox";
+
+  approvalInput.style.width = "auto";
+
+  el(
+
+    "span",
+
+    " I have reviewed this content and approve it for public viewing.",
+
+    approvalLabel
+
+  );
+
+  function collectPublicData() {
+
+    const data = {
+
+      title: titleInput.value.trim(),
+
+      body: bodyInput.value.trim(),
+
+      language: languageInput.value
+
+    };
+
+    if (dateInput.value) {
+
+      data.date = dateInput.value;
+
+    }
+
+    if (locationInput.value.trim()) {
+
+      data.location = locationInput.value.trim();
+
+    }
+
+    if (roleInput.value.trim()) {
+
+      data.role = roleInput.value.trim();
+
+    }
+
+    if (imageInput.value.trim()) {
+
+      data.imageUrl = imageInput.value.trim();
+
+    }
+
+    if (["gallery", "leadership"].includes(key)) {
+
+      data.consent = consentInput.checked;
+
+    }
+
+    return data;
+
+  }
+
+
+// ==========================================
+// PREVIEW PUBLIC CONTENT
+// ==========================================
+
+  const preview = el(
+
+    "section",
+
+    undefined,
+
+    panel
+
+  );
+
+  preview.className = "panel";
+
+  preview.hidden = true;
+
+  const previewButton = btn(
+
+    form,
+
+    "Preview",
+
+    () => {
+
+      try {
+
+        const data = collectPublicData();
+
+        pgfcValidatePublic(data, key);
+
+        preview.replaceChildren();
+
+        preview.hidden = false;
+
+        el(
+
+          "small",
+
+          "PUBLIC WEBSITE PREVIEW",
+
+          preview
+
+        );
+
+        const heading = el(
+
+          "h2",
+
+          data.title,
+
+          preview
+
+        );
+
+        heading.style.color = "var(--accent)";
+
+        const description = el(
+
+          "p",
+
+          data.body,
+
+          preview
+
+        );
+
+        description.style.whiteSpace = "pre-wrap";
+
+        if (data.role) {
+
+          el("p", data.role, preview);
+
+        }
+
+        if (data.date) {
+
+          el("p", "Date: " + data.date, preview);
+
+        }
+
+        if (data.location) {
+
+          el(
+
+            "p",
+
+            "Location: " + data.location,
+
+            preview
+
+          );
+
+        }
+
+        if (data.imageUrl) {
+
+          const image = el(
+
+            "img",
+
+            undefined,
+
+            preview
+
+          );
+
+          image.src = data.imageUrl;
+
+          image.alt = data.title;
+
+          image.loading = "lazy";
+
+          image.referrerPolicy = "no-referrer";
+
+          image.style.width = "100%";
+
+          image.style.borderRadius = "15px";
+
+        }
+
+        el(
+
+          "small",
+
+          "Language: " + data.language,
+
+          preview
+
+        );
+
+        preview.scrollIntoView({
+
+          behavior: "smooth",
+
+          block: "start"
+
+        });
+
+      } catch (error) {
+
+        fail(error);
+
+      }
+
+    }
+
+  );
+
+  previewButton.type = "button";
+
+
+// ==========================================
+// PUBLISH BUTTON
+// ==========================================
+
+  const publishButton = el(
+
+    "button",
+
+    existing?.published
+
+      ? "Update Publication"
+
+      : "Publish to Website",
+
+    form
+
+  );
+
+  publishButton.type = "submit";
+
+  publishButton.className = "gold";
+
+  form.onsubmit = async event => {
+
+    event.preventDefault();
+
+    if (
+
+      busy ||
+
+      currentVersion !== version ||
+
+      auth.currentUser?.uid !== uid
+
+    ) return;
+
+    try {
+
+      const data = collectPublicData();
+
+      pgfcValidatePublic(data, key);
+
+      if (!approvalInput.checked) {
+
+        throw Error(
+
+          "Please approve the public content first."
+
+        );
+
+      }
+
+      if (!confirm(
+
+        "Publish this information for everyone to view?"
+
+      )) return;
+
+      busy = true;
+
+      publishButton.disabled = true;
+
+      unpublishButton.disabled = true;
+
+      await pgfcPublicationAction(
+
+        key,
+
+        record.id,
+
+        data,
+
+        "publish"
+
+      );
+
+      if (currentVersion === version) {
+
+        await openModule(key);
+
+      }
+
+    } catch (error) {
+
+      fail(error);
+
+    } finally {
+
+      busy = false;
+
+      publishButton.disabled = false;
+
+      unpublishButton.disabled = false;
+
+    }
+
+  };
+
+
+// ==========================================
+// UNPUBLISH BUTTON
+// ==========================================
+
+  const unpublishButton = btn(
+
+    form,
+
+    "Unpublish",
+
+    async () => {
+
+      if (
+
+        busy ||
+
+        currentVersion !== version ||
+
+        auth.currentUser?.uid !== uid
+
+      ) return;
+
+      if (!confirm(
+
+        "Remove this content from the public website?"
+
+      )) return;
+
+      busy = true;
+
+      publishButton.disabled = true;
+
+      unpublishButton.disabled = true;
+
+      try {
+
+        await pgfcPublicationAction(
+
+          key,
+
+          record.id,
+
+          null,
+
+          "unpublish"
+
+        );
+
+        if (currentVersion === version) {
+
+          await openModule(key);
+
+        }
+
+      } catch (error) {
+
+        fail(error);
+
+      } finally {
+
+        busy = false;
+
+        publishButton.disabled = false;
+
+        unpublishButton.disabled = false;
+
+      }
+
+    }
+
+  );
+
+  unpublishButton.type = "button";
+
+  unpublishButton.className = "danger";
+
+  unpublishButton.hidden = !existing?.published;
+
+  const closeButton = btn(
+
+    panel,
+
+    "Close Publisher",
+
+    () => {
+
+      if (!busy) panel.remove();
+
+    }
+
+  );
+
+  closeButton.type = "button";
+
+}
+
+
+// ==========================================
+// CONNECT PUBLISHING TO EXISTING MODULES
+// ==========================================
+
+const pgfcOriginalManagement = renderManagement;
+
+renderManagement = async function (
+
+  key,
+
+  view,
+
+  currentVersion
+
+) {
+
+  await pgfcOriginalManagement(
+
+    key,
+
+    view,
+
+    currentVersion
+
+  );
+
+  if (
+
+    !Object.hasOwn(pgfcPublicModules, key) ||
+
+    currentVersion !== version
+
+  ) return;
+
+  const uid = requireAdmin();
+
+  const section = el(
+
+    "section",
+
+    undefined,
+
+    view
+
+  );
+
+  section.className = "panel";
+
+  el(
+
+    "h2",
+
+    "Website Publishing Centre",
+
+    section
+
+  );
+
+  el(
+
+    "p",
+
+    "Manage public versions of your private records.",
+
+    section
+
+  );
+
+  const [privateRecords, publicRecords] =
+
+    await Promise.all([
+
+      getDocs(collection(db, key)),
+
+      getDocs(
+
+        collection(db, pgfcPublicModules[key])
+
+      )
+
+    ]);
+
+  if (
+
+    currentVersion !== version ||
+
+    auth.currentUser?.uid !== uid
+
+  ) return;
+
+  const publicIds = new Set(
+
+    publicRecords.docs.map(item => item.id)
+
+  );
+
+  if (privateRecords.empty) {
+
+    el(
+
+      "p",
+
+      "Create a private record before publishing.",
+
+      section
+
+    );
+
+  }
+
+  for (const record of privateRecords.docs) {
+
+    const data = record.data();
+
+    const card = el(
+
+      "article",
+
+      undefined,
+
+      section
+
+    );
+
+    el(
+
+      "h3",
+
+      String(
+
+        data.title ||
+
+        data.name ||
+
+        record.id
+
+      ),
+
+      card
+
+    );
+
+    const state = el(
+
+      "p",
+
+      publicIds.has(record.id)
+
+        ? "Published"
+
+        : "Draft / Not Published",
+
+      card
+
+    );
+
+    state.style.color = publicIds.has(record.id)
+
+      ? "#22C55E"
+
+      : "var(--accent)";
+
+    let editorOpen = false;
+
+    btn(
+
+      card,
+
+      "Manage Publication",
+
+      async () => {
+
+        if (editorOpen) return;
+
+        editorOpen = true;
+
+        try {
+
+          await pgfcOpenPublisher(
+
+            key,
+
+            record,
+
+            card,
+
+            currentVersion
+
+          );
+
+        } catch (error) {
+
+          fail(error);
+
+        } finally {
+
+          editorOpen = false;
+
+        }
+
+      }
+
+    );
+
+  }
+
+};
+
+
+// ==========================================
+// REMOVE PUBLIC COPY ON PRIVATE DELETION
+// ==========================================
+
+const pgfcOriginalMutate = mutate;
+
+mutate = async function (
+
+  key,
+
+  id,
+
+  data,
+
+  action
+
+) {
+
+  if (
+
+    action !== "delete" ||
+
+    !Object.hasOwn(pgfcPublicModules, key)
+
+  ) {
+
+    return pgfcOriginalMutate(
+
+      key,
+
+      id,
+
+      data,
+
+      action
+
+    );
+
+  }
+
+  const uid = requireAdmin();
+
+  const batch = writeBatch(db);
+
+  batch.delete(doc(db, key, id));
+
+  batch.delete(
+
+    doc(db, pgfcPublicModules[key], id)
+
+  );
+
+  batch.set(
+
+    doc(collection(db, "activity")),
+
+    {
+
+      actor: uid,
+
+      module: key,
+
+      action: "delete",
+
+      target: id,
+
+      createdAt: serverTimestamp()
+
+    }
+
+  );
+
+  await batch.commit();
+
+  status(
+
+    "Record and public copy deleted successfully."
+
+  );
+
+};
+
+
+// ==========================================
+// PUBLISHING ACTIVITY LOGS
+// ==========================================
+
+const pgfcOriginalSecurity = renderSecurity;
+
+renderSecurity = async function (
+
+  view,
+
+  currentVersion
+
+) {
+
+  await pgfcOriginalSecurity(
+
+    view,
+
+    currentVersion
+
+  );
+
+  if (currentVersion !== version) return;
+
+  const uid = requireAdmin();
+
+  const panel = el(
+
+    "section",
+
+    undefined,
+
+    view
+
+  );
+
+  panel.className = "panel";
+
+  el(
+
+    "h2",
+
+    "Website Publication Activity",
+
+    panel
+
+  );
+
+  const snapshot = await getDocs(
+
+    collection(db, "activity")
+
+  );
+
+  if (
+
+    currentVersion !== version ||
+
+    auth.currentUser?.uid !== uid
+
+  ) return;
+
+  const logs = snapshot.docs
+
+    .map(item => item.data())
+
+    .filter(item =>
+
+      ["publish", "unpublish"].includes(
+
+        item.action
+
+      )
+
+    )
+
+    .sort((a, b) =>
+
+      (b.createdAt?.seconds || 0) -
+
+      (a.createdAt?.seconds || 0)
+
+    );
+
+  el(
+
+    "p",
+
+    logs.length + " publication records",
+
+    panel
+
+  );
+
+  if (!logs.length) {
+
+    el(
+
+      "p",
+
+      "No publication activity yet.",
+
+      panel
+
+    );
+
+  }
+
+  for (const log of logs) {
+
+    const card = el(
+
+      "article",
+
+      undefined,
+
+      panel
+
+    );
+
+    const heading = el(
+
+      "h3",
+
+      log.action === "publish"
+
+        ? "Content Published"
+
+        : "Content Unpublished",
+
+      card
+
+    );
+
+    heading.style.color =
+
+      log.action === "publish"
+
+        ? "#22C55E"
+
+        : "#F28C9D";
+
+    el(
+
+      "p",
+
+      "Module: " + log.module,
+
+      card
+
+    );
+
+    el(
+
+      "p",
+
+      "Record ID: " + log.target,
+
+      card
+
+    );
+
+    el(
+
+      "p",
+
+      "Administrator: " + log.actor,
+
+      card
+
+    );
+
+    el(
+
+      "small",
+
+      typeof log.createdAt?.toDate === "function"
+
+        ? log.createdAt.toDate()
+
+            .toLocaleString("en-IN")
+
+        : "Date unavailable",
+
+      card
+
+    );
+
+  }
+
+};
+
+console.info(
+
+  "PGFC Phase 2 Publishing System Initialized"
+
+);
+
+// ==========================================
+// PGFC PHASE 2 - PART 2 END
+// ==========================================
+
 </script>
 
 </body>
