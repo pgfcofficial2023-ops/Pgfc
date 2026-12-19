@@ -1,0 +1,174 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PGFC Admin Portal</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #102B50;
+  color: white;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+}
+.panel {
+  width: 92%;
+  max-width: 420px;
+  padding: 30px;
+  background: white;
+  color: #102B50;
+  border-radius: 16px;
+  border-top: 6px solid #D4A62A;
+}
+h1, h2, footer { text-align: center; }
+input, button {
+  width: 100%;
+  padding: 14px;
+  margin: 8px 0;
+  border-radius: 8px;
+}
+input { border: 1px solid #aaa; }
+button {
+  border: 0;
+  background: #102B50;
+  color: white;
+  cursor: pointer;
+}
+.gold {
+  background: #D4A62A;
+  color: #102B50;
+}
+footer { font-size: 12px; margin-top: 25px; }
+#message { overflow-wrap: anywhere; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<main class="panel">
+<h1>PGFC</h1>
+<h2>Admin Portal</h2>
+
+<form id="login">
+  <input id="email" type="email"
+    placeholder="Email Address"
+    autocomplete="username" required>
+  <input id="password" type="password"
+    placeholder="Password"
+    autocomplete="current-password" required>
+  <button type="submit" class="gold">Secure Login</button>
+  <button type="button" id="reset">Forgot Password?</button>
+</form>
+
+<section id="dashboard" hidden>
+  <h2>Super Admin Dashboard</h2>
+  <p id="welcome"></p>
+  <p>Administrator access verified.</p>
+  <button id="logout">Logout</button>
+</section>
+
+<p id="message" role="status"></p>
+<footer>© 2026 PGFC. All Rights Reserved.</footer>
+</main>
+
+<script type="module">
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+
+import {
+  getAuth,
+  signInWithEmailAndPassword,
+  sendPasswordResetEmail,
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+import {
+  getFirestore, doc, getDoc
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCn_Wf7KPEH7bthKRzNB6O5gpUn0WCKltY",
+  authDomain: "pgfc-59768.firebaseapp.com",
+  projectId: "pgfc-59768",
+  storageBucket: "pgfc-59768.firebasestorage.app",
+  messagingSenderId: "173459886106",
+  appId: "1:173459886106:web:6d9a1e0adccafec22341a3",
+  measurementId: "G-Z96SXW5YY2"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const $ = id => document.getElementById(id);
+
+$("login").addEventListener("submit", async e => {
+  e.preventDefault();
+  $("message").textContent = "Checking credentials...";
+  try {
+    await signInWithEmailAndPassword(
+      auth, $("email").value.trim(),
+      $("password").value
+    );
+    $("password").value = "";
+  } catch {
+    $("message").textContent = "Login failed. Check your credentials.";
+  }
+});
+
+onAuthStateChanged(auth, async user => {
+  $("dashboard").hidden = true;
+  $("login").hidden = false;
+
+  if (!user) return;
+
+  try {
+    const snap = await getDoc(
+      doc(db, "admins", user.uid)
+    );
+
+    if (!snap.exists() ||
+        snap.data().active !== true ||
+        snap.data().role !== "superadmin") {
+      throw new Error("Access denied");
+    }
+
+    $("login").hidden = true;
+    $("dashboard").hidden = false;
+    $("welcome").textContent =
+      "Welcome, " + (snap.data().name || "Admin");
+    $("message").textContent = "";
+  } catch {
+    await signOut(auth);
+    $("message").textContent =
+      "Admin access denied or verification failed.";
+  }
+});
+
+$("reset").onclick = async () => {
+  const email = $("email").value.trim();
+  if (!email) {
+    $("message").textContent = "Enter your email first.";
+    return;
+  }
+  try {
+    await sendPasswordResetEmail(auth, email);
+    $("message").textContent =
+      "If the account exists, check your email.";
+  } catch {
+    $("message").textContent = "Unable to request password reset.";
+  }
+};
+
+$("logout").onclick = async () => {
+  await signOut(auth);
+  $("message").textContent = "Logged out successfully.";
+};
+</script>
+</body>
+</html>
