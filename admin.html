@@ -5,8 +5,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PGFC Admin Portal</title>
+
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
   font-family: Arial, sans-serif;
@@ -16,6 +20,7 @@ body {
   display: grid;
   place-items: center;
 }
+
 .panel {
   width: 92%;
   max-width: 420px;
@@ -24,59 +29,146 @@ body {
   color: #102B50;
   border-radius: 16px;
   border-top: 6px solid #D4A62A;
+  box-shadow: 0 10px 40px #0003;
 }
-h1, h2, footer { text-align: center; }
+
+h1, h2, footer {
+  text-align: center;
+}
+
+h1 {
+  font-size: 42px;
+  margin-bottom: 5px;
+}
+
 input, button {
   width: 100%;
   padding: 14px;
   margin: 8px 0;
   border-radius: 8px;
+  font-size: 16px;
 }
-input { border: 1px solid #aaa; }
+
+input {
+  border: 1px solid #aaa;
+}
+
 button {
   border: 0;
   background: #102B50;
   color: white;
   cursor: pointer;
 }
+
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
 .gold {
   background: #D4A62A;
   color: #102B50;
+  font-weight: bold;
 }
-footer { font-size: 12px; margin-top: 25px; }
-#message { overflow-wrap: anywhere; }
-[hidden] { display: none !important; }
+
+footer {
+  font-size: 12px;
+  margin-top: 25px;
+}
+
+#message {
+  overflow-wrap: anywhere;
+  text-align: center;
+  font-size: 14px;
+}
+
+.error {
+  color: #b91c1c;
+}
+
+.success {
+  color: #15803d;
+}
+
+[hidden] {
+  display: none !important;
+}
 </style>
 </head>
+
 <body>
 
 <main class="panel">
+
 <h1>PGFC</h1>
 <h2>Admin Portal</h2>
 
 <form id="login">
-  <input id="email" type="email"
+
+  <input
+    id="email"
+    type="email"
     placeholder="Email Address"
-    autocomplete="username" required>
-  <input id="password" type="password"
+    autocomplete="username"
+    required
+  >
+
+  <input
+    id="password"
+    type="password"
     placeholder="Password"
-    autocomplete="current-password" required>
-  <button type="submit" class="gold">Secure Login</button>
-  <button type="button" id="reset">Forgot Password?</button>
+    autocomplete="current-password"
+    required
+  >
+
+  <button
+    id="loginBtn"
+    type="submit"
+    class="gold">
+    Secure Login
+  </button>
+
+  <button
+    type="button"
+    id="togglePassword">
+    Show Password
+  </button>
+
+  <button
+    type="button"
+    id="reset">
+    Forgot Password?
+  </button>
+
 </form>
 
 <section id="dashboard" hidden>
+
   <h2>Super Admin Dashboard</h2>
+
   <p id="welcome"></p>
-  <p>Administrator access verified.</p>
-  <button id="logout">Logout</button>
+  <p id="adminEmail"></p>
+
+  <p class="success">
+    Administrator access verified.
+  </p>
+
+  <button id="logout">
+    Logout
+  </button>
+
 </section>
 
 <p id="message" role="status"></p>
-<footer>© 2026 PGFC. All Rights Reserved.</footer>
+
+<footer>
+  © 2026 PGFC. All Rights Reserved.
+</footer>
+
 </main>
 
 <script type="module">
+
 import { initializeApp }
 from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 
@@ -86,11 +178,15 @@ import {
   sendPasswordResetEmail,
   onAuthStateChanged,
   signOut
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+}
+from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 
 import {
-  getFirestore, doc, getDoc
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+  getFirestore,
+  doc,
+  getDoc
+}
+from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCn_Wf7KPEH7bthKRzNB6O5gpUn0WCKltY",
@@ -105,70 +201,213 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+
 const $ = id => document.getElementById(id);
 
+function showMessage(message, type = "") {
+  $("message").textContent = message;
+  $("message").className = type;
+}
+
+// SHOW OR HIDE PASSWORD
+
+$("togglePassword").onclick = () => {
+
+  const password = $("password");
+
+  if (password.type === "password") {
+
+    password.type = "text";
+
+    $("togglePassword").textContent =
+      "Hide Password";
+
+  } else {
+
+    password.type = "password";
+
+    $("togglePassword").textContent =
+      "Show Password";
+  }
+};
+
+// ADMIN LOGIN
+
 $("login").addEventListener("submit", async e => {
+
   e.preventDefault();
-  $("message").textContent = "Checking credentials...";
+
+  $("loginBtn").disabled = true;
+
+  showMessage("Checking credentials...");
+
   try {
+
     await signInWithEmailAndPassword(
-      auth, $("email").value.trim(),
+      auth,
+      $("email").value.trim(),
       $("password").value
     );
+
     $("password").value = "";
-  } catch {
-    $("message").textContent = "Login failed. Check your credentials.";
+
+  } catch (error) {
+
+    showMessage(
+      "Login failed: " +
+      (error.code || "Unknown error"),
+      "error"
+    );
+
+    console.error("Authentication:", error.code);
+
+  } finally {
+
+    $("loginBtn").disabled = false;
   }
+
 });
 
+// ADMIN VERIFICATION
+
 onAuthStateChanged(auth, async user => {
+
   $("dashboard").hidden = true;
   $("login").hidden = false;
 
   if (!user) return;
 
+  showMessage("Verifying admin permissions...");
+
   try {
+
     const snap = await getDoc(
       doc(db, "admins", user.uid)
     );
 
-    if (!snap.exists() ||
-        snap.data().active !== true ||
-        snap.data().role !== "superadmin") {
-      throw new Error("Access denied");
+    if (!snap.exists()) {
+      throw new Error("Admin document not found");
+    }
+
+    const admin = snap.data();
+
+    if (admin.active !== true) {
+      throw new Error("Admin account inactive");
+    }
+
+    if (admin.role !== "superadmin") {
+      throw new Error("Superadmin role required");
+    }
+
+    if (auth.currentUser?.uid !== user.uid) {
+      return;
     }
 
     $("login").hidden = true;
     $("dashboard").hidden = false;
+
     $("welcome").textContent =
-      "Welcome, " + (snap.data().name || "Admin");
-    $("message").textContent = "";
-  } catch {
-    await signOut(auth);
-    $("message").textContent =
-      "Admin access denied or verification failed.";
+      "Welcome, " + (admin.name || "Admin");
+
+    $("adminEmail").textContent =
+      user.email || "";
+
+    showMessage(
+      "Login successful.",
+      "success"
+    );
+
+  } catch (error) {
+
+    try {
+      await signOut(auth);
+    } catch (logoutError) {
+      console.error(logoutError.code);
+    }
+
+    showMessage(
+      "Admin verification failed: " +
+      (error.code || error.message),
+      "error"
+    );
+
+    console.error("Verification:", error.code);
+
   }
+
 });
 
+// PASSWORD RESET
+
 $("reset").onclick = async () => {
+
   const email = $("email").value.trim();
+
   if (!email) {
-    $("message").textContent = "Enter your email first.";
+
+    showMessage(
+      "Enter your email address first.",
+      "error"
+    );
+
     return;
   }
+
+  $("reset").disabled = true;
+
   try {
+
     await sendPasswordResetEmail(auth, email);
-    $("message").textContent =
-      "If the account exists, check your email.";
-  } catch {
-    $("message").textContent = "Unable to request password reset.";
+
+    showMessage(
+      "If the account exists, check your inbox and spam folder.",
+      "success"
+    );
+
+  } catch (error) {
+
+    showMessage(
+      "Password reset failed: " +
+      (error.code || "Unknown error"),
+      "error"
+    );
+
+  } finally {
+
+    $("reset").disabled = false;
   }
+
 };
 
+// LOGOUT
+
 $("logout").onclick = async () => {
-  await signOut(auth);
-  $("message").textContent = "Logged out successfully.";
+
+  try {
+
+    await signOut(auth);
+
+    $("dashboard").hidden = true;
+    $("login").hidden = false;
+    $("password").value = "";
+
+    showMessage(
+      "Logged out successfully.",
+      "success"
+    );
+
+  } catch (error) {
+
+    showMessage(
+      "Logout failed: " +
+      (error.code || "Unknown error"),
+      "error"
+    );
+  }
+
 };
+
 </script>
+
 </body>
 </html>
