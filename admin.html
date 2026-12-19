@@ -4,189 +4,561 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PGFC Admin Portal</title>
+<title>PGFC Royal Liquid Glass V3.0</title>
 
 <style>
 * {
   box-sizing: border-box;
 }
 
+:root {
+  color-scheme: dark;
+  --fg: #F5F7FA;
+  --muted: #B5C5DC;
+  --glass: #FFFFFF0D;
+  --line: #FFFFFF29;
+  --base: #0B1930;
+  --gold: #D4AF37;
+  --accent: #F1D77D;
+  --input: #0B1930;
+  --bg: radial-gradient(
+    ellipse at 85% 0%,
+    #294E81,
+    transparent 55%
+  ), linear-gradient(145deg, #0B1930, #050A12);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --fg: #0B1930;
+  --muted: #53647B;
+  --glass: #FFFFFFB8;
+  --line: #102B5026;
+  --base: #E2E9F4;
+  --accent: #785B09;
+  --input: #FFFFFF;
+  --bg: linear-gradient(135deg, #DBE5F4, #F5F7FA);
+}
+
 body {
   margin: 0;
-  font-family: Arial, sans-serif;
-  background: #102B50;
-  color: white;
+  padding: clamp(12px, 3vw, 30px);
   min-height: 100vh;
-  display: grid;
-  place-items: center;
+  font: 15px system-ui, sans-serif;
+  background: var(--bg) fixed;
+  color: var(--fg);
 }
 
-.panel {
-  width: 92%;
-  max-width: 420px;
-  padding: 30px;
-  background: white;
-  color: #102B50;
-  border-radius: 16px;
-  border-top: 6px solid #D4A62A;
-  box-shadow: 0 10px 40px #0003;
+header,
+nav,
+.panel,
+article,
+#status {
+  background:
+    linear-gradient(135deg, #FFFFFF15, transparent),
+    var(--glass);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  -webkit-backdrop-filter: blur(28px) saturate(150%);
+  backdrop-filter: blur(28px) saturate(150%);
+  box-shadow:
+    inset 0 1px 1px #FFFFFF44,
+    0 12px 32px #00000022;
 }
 
-h1, h2, footer {
-  text-align: center;
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
-h1 {
-  font-size: 42px;
-  margin-bottom: 5px;
+header b {
+  color: var(--accent);
+  letter-spacing: 2px;
 }
 
-input, button {
-  width: 100%;
-  padding: 14px;
-  margin: 8px 0;
-  border-radius: 8px;
-  font-size: 16px;
+header small {
+  display: block;
+  color: var(--muted);
+  letter-spacing: 1px;
+  margin-top: 5px;
 }
 
-input {
-  border: 1px solid #aaa;
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  padding: 11px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--fg);
+  background: var(--input);
 }
 
 button {
-  border: 0;
-  background: #102B50;
-  color: white;
   cursor: pointer;
+  background: var(--glass);
+  margin: 3px;
+  transition: background .2s, transform .2s;
+}
+
+button:hover {
+  border-color: var(--gold);
+}
+
+button:active {
+  transform: scale(.98);
 }
 
 button:disabled {
-  opacity: 0.6;
-  cursor: wait;
+  opacity: .5;
 }
 
-.gold {
-  background: #D4A62A;
-  color: #102B50;
-  font-weight: bold;
+button.gold {
+  background: linear-gradient(
+    120deg,
+    #F1D77D,
+    #D4AF37
+  );
+  color: #0B1930;
+  font-weight: 700;
+}
+
+button.danger {
+  background: #B91C36;
+  color: white;
+}
+
+nav {
+  padding: 10px;
+  align-self: start;
+  position: sticky;
+  top: 12px;
+}
+
+nav button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin: 3px 0;
+  border-color: transparent;
+}
+
+nav button.active {
+  background: #D4AF3722;
+  color: var(--accent);
+  border-color: #D4AF3766;
+}
+
+main {
+  padding: 8px 0 8px 8px;
+  min-width: 0;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.panel,
+article {
+  padding: 20px;
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+
+.login {
+  max-width: 420px;
+  margin: 8vh auto;
+  padding: 24px;
+  text-align: center;
+}
+
+.logo {
+  margin: 0 auto 18px;
+  width: 76px;
+  height: 76px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  color: var(--accent);
+  font-weight: 900;
+  letter-spacing: 2px;
+  box-shadow: 0 0 30px #D4AF3722;
+}
+
+.login input,
+.login button {
+  width: 100%;
+  margin: 6px 0;
+}
+
+.login input {
+  font-size: 16px;
+}
+
+.password-wrap {
+  position: relative;
+}
+
+.login .password-wrap input {
+  padding-right: 55px;
+}
+
+.login .eye {
+  position: absolute;
+  right: 5px;
+  top: 8px;
+  width: 44px;
+  height: 42px;
+  margin: 0;
+  padding: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+}
+
+.eye svg {
+  width: 22px;
+  height: 22px;
+}
+
+.login .remember {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  color: var(--muted);
+}
+
+.login .remember input {
+  width: auto;
+  margin: 0;
+}
+
+.login button.gold {
+  padding: 14px;
+}
+
+label {
+  display: block;
+  margin: 10px 0;
+}
+
+label input,
+label textarea,
+label select {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+}
+
+textarea {
+  min-height: 90px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit, minmax(145px, 1fr));
+  gap: 12px;
+}
+
+.cards article {
+  border-left: 3px solid var(--gold);
+  margin: 0;
+}
+
+.cards strong {
+  font-size: 30px;
+  display: block;
+  margin-top: 12px;
+}
+
+#status {
+  padding: 12px;
+  overflow-wrap: anywhere;
+  margin-top: 12px;
+}
+
+#status:empty {
+  display: none;
+}
+
+.notice {
+  padding: 12px;
+  margin-top: 12px;
+}
+
+h1 {
+  font-size: clamp(24px, 4vw, 34px);
+  margin: 8px 0 18px;
+}
+
+p,
+small {
+  color: var(--muted);
+}
+
+#view > input {
+  width: 100%;
+  margin-bottom: 12px;
 }
 
 footer {
-  font-size: 12px;
-  margin-top: 25px;
-}
-
-#message {
-  overflow-wrap: anywhere;
   text-align: center;
-  font-size: 14px;
-}
-
-.error {
-  color: #b91c1c;
-}
-
-.success {
-  color: #15803d;
+  color: var(--muted);
+  font-size: 12px;
+  margin: 24px;
 }
 
 [hidden] {
   display: none !important;
+}
+
+#menu {
+  display: none;
+}
+
+@media (max-width: 700px) {
+
+  .layout {
+    display: block;
+  }
+
+  nav {
+    position: static;
+    display: none;
+    margin-bottom: 12px;
+  }
+
+  nav.open {
+    display: flex;
+    overflow-x: auto;
+    gap: 5px;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+
+  nav button {
+    width: auto;
+    white-space: nowrap;
+    padding: 10px;
+  }
+
+  #menu {
+    display: inline-block;
+  }
+
+  main {
+    padding: 4px;
+  }
+
+  .cards {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  header {
+    padding: 12px;
+  }
+
+  .panel,
+  article {
+    padding: 14px;
+  }
+
+  .login {
+    margin: 5vh auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
 }
 </style>
 </head>
 
 <body>
 
-<main class="panel">
+<header>
+  <div>
+    <b>PGFC</b>
+    <small>ROYAL ADMINISTRATION</small>
+  </div>
 
-<h1>PGFC</h1>
-<h2>Admin Portal</h2>
+  <div>
+    <button
+      id="menu"
+      hidden
+      aria-label="Toggle navigation">
+      ☰
+    </button>
 
-<form id="login">
+    <select id="theme" aria-label="Theme">
+      <option value="dark">Dark</option>
+      <option value="light">Light</option>
+      <option value="system">System</option>
+    </select>
+  </div>
 
-  <input
-    id="email"
-    type="email"
-    placeholder="Email Address"
-    autocomplete="username"
-    required
-  >
+  <div>
+    <button
+      id="bell"
+      hidden
+      aria-expanded="false">
+      Notifications
+    </button>
 
-  <input
-    id="password"
-    type="password"
-    placeholder="Password"
-    autocomplete="current-password"
-    required
-  >
+    <button id="logout" hidden>
+      Logout
+    </button>
+  </div>
+</header>
 
-  <button
-    id="loginBtn"
-    type="submit"
-    class="gold">
-    Secure Login
-  </button>
+<!-- LOGIN SCREEN -->
 
-  <button
-    type="button"
-    id="togglePassword">
-    Show Password
-  </button>
+<section id="login" class="panel login">
 
-  <button
-    type="button"
-    id="reset">
+  <div class="logo">PGFC</div>
+
+  <h1>Welcome Back</h1>
+
+  <p>ROYAL ADMINISTRATION · EST. 2023</p>
+
+  <form id="authForm">
+
+    <input
+      id="email"
+      type="email"
+      placeholder="Email Address"
+      required
+      autocomplete="username">
+
+    <div class="password-wrap">
+
+      <input
+        id="password"
+        type="password"
+        placeholder="Password"
+        required
+        autocomplete="current-password">
+
+      <button
+        type="button"
+        class="eye"
+        id="eye"
+        aria-label="Show password"
+        aria-pressed="false">
+
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7">
+
+          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+
+          <circle cx="12" cy="12" r="3"/>
+
+          <path
+            id="slash"
+            d="M3 3l18 18"
+            hidden/>
+
+        </svg>
+
+      </button>
+
+    </div>
+
+    <label class="remember">
+      <input type="checkbox" id="remember">
+      Remember me
+    </label>
+
+    <button class="gold">
+      Secure Sign In
+    </button>
+
+  </form>
+
+  <button id="reset">
     Forgot Password?
-  </button>
-
-</form>
-
-<section id="dashboard" hidden>
-
-  <h2>Super Admin Dashboard</h2>
-
-  <p id="welcome"></p>
-  <p id="adminEmail"></p>
-
-  <p class="success">
-    Administrator access verified.
-  </p>
-
-  <button id="logout">
-    Logout
   </button>
 
 </section>
 
-<p id="message" role="status"></p>
+<!-- NOTIFICATIONS -->
+
+<div
+  id="notifications"
+  class="panel notice"
+  hidden
+  role="status">
+</div>
+
+<!-- ADMIN DASHBOARD -->
+
+<div id="app" class="layout" hidden>
+
+  <nav id="nav"></nav>
+
+  <main>
+    <h1 id="heading"></h1>
+    <div id="view"></div>
+  </main>
+
+</div>
+
+<div id="status" role="status"></div>
 
 <footer>
-  © 2026 PGFC. All Rights Reserved.
+  © 2026 PGFC • Royal Liquid Glass V3.0
+  <br>
+  Unity • Service • Protection • Prosperity
 </footer>
-
-</main>
 
 <script type="module">
 
-import { initializeApp }
-from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+// FIREBASE SDK
+
+import {
+  initializeApp
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 
 import {
   getAuth,
   signInWithEmailAndPassword,
-  sendPasswordResetEmail,
   onAuthStateChanged,
-  signOut
-}
-from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+  signOut,
+  sendPasswordResetEmail,
+  setPersistence,
+  browserLocalPersistence,
+  browserSessionPersistence
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 
 import {
   getFirestore,
+  collection,
   doc,
-  getDoc
-}
-from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+  getDoc,
+  getDocs,
+  writeBatch,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+// PGFC FIREBASE CONFIGURATION
 
 const firebaseConfig = {
   apiKey: "AIzaSyCn_Wf7KPEH7bthKRzNB6O5gpUn0WCKltY",
@@ -194,8 +566,7 @@ const firebaseConfig = {
   projectId: "pgfc-59768",
   storageBucket: "pgfc-59768.firebasestorage.app",
   messagingSenderId: "173459886106",
-  appId: "1:173459886106:web:6d9a1e0adccafec22341a3",
-  measurementId: "G-Z96SXW5YY2"
+  appId: "1:173459886106:web:6d9a1e0adccafec22341a3"
 };
 
 const app = initializeApp(firebaseConfig);
@@ -204,44 +575,325 @@ const db = getFirestore(app);
 
 const $ = id => document.getElementById(id);
 
-function showMessage(message, type = "") {
-  $("message").textContent = message;
-  $("message").className = type;
+const status = message => {
+  $("status").textContent = message;
+};
+
+const fail = error => {
+  status(error.code || error.message);
+};
+
+let authorized = false;
+let version = 0;
+
+// LIGHT / DARK / SYSTEM THEME
+
+const media = matchMedia(
+  "(prefers-color-scheme: light)"
+);
+
+function theme() {
+
+  const selected = $("theme").value;
+
+  document.documentElement.dataset.theme =
+    selected === "system"
+      ? (media.matches ? "light" : "dark")
+      : selected;
+
+  try {
+    localStorage.setItem(
+      "pgfc-theme",
+      selected
+    );
+  } catch {}
+
 }
 
-// SHOW OR HIDE PASSWORD
+try {
+  $("theme").value =
+    localStorage.getItem("pgfc-theme") || "dark";
+} catch {}
 
-$("togglePassword").onclick = () => {
+if (!$("theme").value) {
+  $("theme").value = "dark";
+}
 
-  const password = $("password");
+theme();
 
-  if (password.type === "password") {
+$("theme").onchange = theme;
 
-    password.type = "text";
+media.addEventListener("change", theme);
 
-    $("togglePassword").textContent =
-      "Hide Password";
+$("menu").onclick = () => {
+  $("nav").classList.toggle("open");
+};
+
+// ADMIN MODULES
+
+const modules = {
+
+  members: [
+    "Members",
+    "name",
+    "email",
+    "phone",
+    "status"
+  ],
+
+  leadership: [
+    "Leadership",
+    "name",
+    "role",
+    "responsibilities"
+  ],
+
+  departments: [
+    "Departments",
+    "name",
+    "head",
+    "description"
+  ],
+
+  events: [
+    "Events",
+    "title",
+    "date",
+    "location",
+    "description",
+    "status"
+  ],
+
+  gallery: [
+    "Gallery",
+    "title",
+    "url",
+    "type",
+    "consent"
+  ],
+
+  news: [
+    "News",
+    "title",
+    "body",
+    "status"
+  ],
+
+  finance: [
+    "Finance",
+    "title",
+    "type",
+    "amount",
+    "date",
+    "notes"
+  ],
+
+  applications: [
+    "Applications",
+    "name",
+    "email",
+    "phone",
+    "status",
+    "notes"
+  ],
+
+  content: [
+    "Website Content",
+    "title",
+    "language",
+    "body",
+    "status"
+  ],
+
+  settings: [
+    "Settings",
+    "name",
+    "value"
+  ]
+
+};
+
+// UI HELPERS
+
+function el(tag, text, parent) {
+
+  const node = document.createElement(tag);
+
+  if (text !== undefined) {
+    node.textContent = text;
+  }
+
+  if (parent) {
+    parent.append(node);
+  }
+
+  return node;
+
+}
+
+function btn(parent, text, action) {
+
+  const button = el("button", text, parent);
+
+  button.type = "button";
+
+  button.onclick = () => {
+    Promise.resolve()
+      .then(action)
+      .catch(fail);
+  };
+
+  return button;
+
+}
+
+// ADMIN SECURITY
+
+function requireAdmin() {
+
+  if (!authorized || !auth.currentUser) {
+    throw Error("Sign in again");
+  }
+
+  return auth.currentUser.uid;
+
+}
+
+// FIRESTORE CRUD OPERATIONS
+
+async function mutate(key, id, data, action) {
+
+  const uid = requireAdmin();
+
+  const batch = writeBatch(db);
+
+  const ref = id
+    ? doc(db, key, id)
+    : doc(collection(db, key));
+
+  if (action === "delete") {
+
+    batch.delete(ref);
 
   } else {
 
-    password.type = "password";
+    batch.set(
+      ref,
+      {
+        ...data,
+        updatedAt: serverTimestamp(),
+        updatedBy: uid
+      },
+      { merge: true }
+    );
 
-    $("togglePassword").textContent =
-      "Show Password";
   }
+
+  batch.set(
+    doc(collection(db, "activity")),
+    {
+      actor: uid,
+      module: key,
+      action: action,
+      target: ref.id,
+      createdAt: serverTimestamp()
+    }
+  );
+
+  await batch.commit();
+
+  status("Saved successfully");
+
+}
+
+// PASSWORD EYE ICON
+
+function hidePassword() {
+
+  $("password").type = "password";
+
+  $("eye").setAttribute(
+    "aria-label",
+    "Show password"
+  );
+
+  $("eye").setAttribute(
+    "aria-pressed",
+    "false"
+  );
+
+  $("slash").setAttribute("hidden", "");
+
+}
+
+$("eye").onclick = () => {
+
+  if ($("password").type === "text") {
+
+    hidePassword();
+    return;
+
+  }
+
+  $("password").type = "text";
+
+  $("eye").setAttribute(
+    "aria-label",
+    "Hide password"
+  );
+
+  $("eye").setAttribute(
+    "aria-pressed",
+    "true"
+  );
+
+  $("slash").removeAttribute("hidden");
+
 };
 
-// ADMIN LOGIN
+// NOTIFICATION CENTRE
 
-$("login").addEventListener("submit", async e => {
+$("bell").onclick = () => {
 
-  e.preventDefault();
+  const panel = $("notifications");
 
-  $("loginBtn").disabled = true;
+  panel.hidden = !panel.hidden;
 
-  showMessage("Checking credentials...");
+  $("bell").setAttribute(
+    "aria-expanded",
+    String(!panel.hidden)
+  );
+
+  panel.textContent =
+    "Administrator session active. " +
+    ($("status").textContent ||
+      "No session messages.");
+
+};
+
+// FIREBASE LOGIN
+
+$("authForm").onsubmit = async event => {
+
+  event.preventDefault();
+
+  const submit =
+    event.currentTarget.querySelector(
+      "button.gold"
+    );
+
+  submit.disabled = true;
+
+  status("Verifying credentials...");
 
   try {
+
+    await setPersistence(
+      auth,
+      $("remember").checked
+        ? browserLocalPersistence
+        : browserSessionPersistence
+    );
 
     await signInWithEmailAndPassword(
       auth,
@@ -251,93 +903,21 @@ $("login").addEventListener("submit", async e => {
 
     $("password").value = "";
 
+    hidePassword();
+
   } catch (error) {
 
-    showMessage(
-      "Login failed: " +
-      (error.code || "Unknown error"),
-      "error"
-    );
-
-    console.error("Authentication:", error.code);
+    fail(error);
 
   } finally {
 
-    $("loginBtn").disabled = false;
-  }
-
-});
-
-// ADMIN VERIFICATION
-
-onAuthStateChanged(auth, async user => {
-
-  $("dashboard").hidden = true;
-  $("login").hidden = false;
-
-  if (!user) return;
-
-  showMessage("Verifying admin permissions...");
-
-  try {
-
-    const snap = await getDoc(
-      doc(db, "admins", user.uid)
-    );
-
-    if (!snap.exists()) {
-      throw new Error("Admin document not found");
-    }
-
-    const admin = snap.data();
-
-    if (admin.active !== true) {
-      throw new Error("Admin account inactive");
-    }
-
-    if (admin.role !== "superadmin") {
-      throw new Error("Superadmin role required");
-    }
-
-    if (auth.currentUser?.uid !== user.uid) {
-      return;
-    }
-
-    $("login").hidden = true;
-    $("dashboard").hidden = false;
-
-    $("welcome").textContent =
-      "Welcome, " + (admin.name || "Admin");
-
-    $("adminEmail").textContent =
-      user.email || "";
-
-    showMessage(
-      "Login successful.",
-      "success"
-    );
-
-  } catch (error) {
-
-    try {
-      await signOut(auth);
-    } catch (logoutError) {
-      console.error(logoutError.code);
-    }
-
-    showMessage(
-      "Admin verification failed: " +
-      (error.code || error.message),
-      "error"
-    );
-
-    console.error("Verification:", error.code);
+    submit.disabled = false;
 
   }
 
-});
+};
 
-// PASSWORD RESET
+// FORGOT PASSWORD
 
 $("reset").onclick = async () => {
 
@@ -345,36 +925,26 @@ $("reset").onclick = async () => {
 
   if (!email) {
 
-    showMessage(
-      "Enter your email address first.",
-      "error"
-    );
-
+    status("Enter your email address first.");
     return;
-  }
 
-  $("reset").disabled = true;
+  }
 
   try {
 
-    await sendPasswordResetEmail(auth, email);
+    await sendPasswordResetEmail(
+      auth,
+      email
+    );
 
-    showMessage(
-      "If the account exists, check your inbox and spam folder.",
-      "success"
+    status(
+      "Check your inbox if the account exists."
     );
 
   } catch (error) {
 
-    showMessage(
-      "Password reset failed: " +
-      (error.code || "Unknown error"),
-      "error"
-    );
+    fail(error);
 
-  } finally {
-
-    $("reset").disabled = false;
   }
 
 };
@@ -387,25 +957,582 @@ $("logout").onclick = async () => {
 
     await signOut(auth);
 
-    $("dashboard").hidden = true;
-    $("login").hidden = false;
     $("password").value = "";
 
-    showMessage(
-      "Logged out successfully.",
-      "success"
-    );
+    hidePassword();
+
+    status("Signed out successfully.");
 
   } catch (error) {
 
-    showMessage(
-      "Logout failed: " +
-      (error.code || "Unknown error"),
-      "error"
-    );
+    fail(error);
+
   }
 
 };
+
+// SUPERADMIN VERIFICATION
+
+onAuthStateChanged(auth, async user => {
+
+  const currentVersion = ++version;
+
+  authorized = false;
+
+  $("app").hidden = true;
+  $("logout").hidden = true;
+  $("bell").hidden = true;
+  $("notifications").hidden = true;
+  $("menu").hidden = true;
+
+  $("bell").setAttribute(
+    "aria-expanded",
+    "false"
+  );
+
+  $("view").replaceChildren();
+
+  $("login").hidden = false;
+
+  if (!user) return;
+
+  try {
+
+    const snapshot = await getDoc(
+      doc(db, "admins", user.uid)
+    );
+
+    if (currentVersion !== version) return;
+
+    if (
+      !snapshot.exists() ||
+      snapshot.data().active !== true ||
+      snapshot.data().role !== "superadmin"
+    ) {
+
+      throw Error("Admin access denied");
+
+    }
+
+    authorized = true;
+
+    $("login").hidden = true;
+    $("app").hidden = false;
+    $("logout").hidden = false;
+    $("bell").hidden = false;
+    $("menu").hidden = false;
+
+    status("Administrator access verified");
+
+    await openModule("dashboard");
+
+  } catch (error) {
+
+    if (currentVersion === version) {
+
+      await signOut(auth);
+
+      fail(error);
+
+    }
+
+  }
+
+});
+
+// NAVIGATION MENU
+
+const menu = {
+
+  dashboard: "Dashboard",
+
+  ...Object.fromEntries(
+    Object.entries(modules).map(
+      ([key, value]) => [key, value[0]]
+    )
+  ),
+
+  security: "Security & Activity"
+
+};
+
+for (const [key, title] of Object.entries(menu)) {
+
+  const button = btn(
+    $("nav"),
+    title,
+    () => openModule(key)
+  );
+
+  button.dataset.key = key;
+
+}
+
+// OPEN DASHBOARD MODULE
+
+async function openModule(key) {
+
+  requireAdmin();
+
+  $("nav").classList.remove("open");
+
+  const currentVersion = ++version;
+
+  const view = $("view");
+
+  view.replaceChildren();
+
+  $("heading").textContent = menu[key];
+
+  for (const button of $("nav").children) {
+
+    button.classList.toggle(
+      "active",
+      button.dataset.key === key
+    );
+
+  }
+
+  // DASHBOARD STATISTICS
+
+  if (key === "dashboard") {
+
+    el(
+      "p",
+      "Welcome, " + auth.currentUser.email,
+      view
+    );
+
+    const grid = el("div", undefined, view);
+
+    grid.className = "cards";
+
+    btn(
+      view,
+      "Refresh statistics",
+      () => openModule("dashboard")
+    );
+
+    await Promise.all(
+
+      Object.entries(modules).map(
+        async ([moduleKey, module]) => {
+
+          const card = el(
+            "article",
+            module[0],
+            grid
+          );
+
+          try {
+
+            const snapshot = await getDocs(
+              collection(db, moduleKey)
+            );
+
+            if (currentVersion === version) {
+
+              el(
+                "strong",
+                String(snapshot.size),
+                card
+              );
+
+            }
+
+          } catch (error) {
+
+            el(
+              "p",
+              error.code || error.message,
+              card
+            );
+
+          }
+
+        }
+      )
+
+    );
+
+    return;
+
+  }
+
+  // SECURITY AND ACTIVITY
+
+  if (key === "security") {
+
+    el(
+      "p",
+      "Signed in: " + auth.currentUser.email,
+      view
+    );
+
+    el(
+      "p",
+      "Admin roles are managed in Firebase Console. Activity records are client-generated, not a complete audit trail.",
+      view
+    );
+
+    const snapshot = await getDocs(
+      collection(db, "activity")
+    );
+
+    if (currentVersion !== version) return;
+
+    const logs = [...snapshot.docs].sort(
+      (a, b) =>
+        (b.data().createdAt?.seconds || 0) -
+        (a.data().createdAt?.seconds || 0)
+    );
+
+    if (!logs.length) {
+
+      el("p", "No activity records yet.", view);
+
+    }
+
+    for (const record of logs) {
+
+      const data = record.data();
+
+      const date =
+        data.createdAt?.toDate()
+          .toLocaleString() || "";
+
+      el(
+        "article",
+        `${data.module} • ${data.action} • ${data.target} • ${date}`,
+        view
+      );
+
+    }
+
+    return;
+
+  }
+
+  // RECORD MANAGEMENT FORM
+
+  const fields = modules[key].slice(1);
+
+  const form = el("form", undefined, view);
+
+  form.className = "panel";
+
+  let editing = null;
+
+  const inputs = {};
+
+  for (const field of fields) {
+
+    const label = el("label", field, form);
+
+    const options =
+      field === "status"
+        ? [
+            "draft",
+            "active",
+            "pending",
+            "approved",
+            "rejected",
+            "archived"
+          ]
+        : field === "type" && key === "finance"
+        ? ["income", "expense"]
+        : field === "consent"
+        ? ["no", "yes"]
+        : null;
+
+    const input = el(
+
+      options
+        ? "select"
+        : [
+            "body",
+            "description",
+            "notes",
+            "responsibilities"
+          ].includes(field)
+        ? "textarea"
+        : "input",
+
+      undefined,
+
+      label
+
+    );
+
+    if (options) {
+
+      for (const option of options) {
+
+        const node = el(
+          "option",
+          option,
+          input
+        );
+
+        node.value = option;
+
+      }
+
+    }
+
+    if (field === "amount") {
+
+      input.type = "number";
+      input.min = "0";
+      input.step = "0.01";
+
+    }
+
+    if (field === "date") {
+      input.type = "date";
+    }
+
+    if (field === "email") {
+      input.type = "email";
+    }
+
+    if (field === "url") {
+      input.type = "url";
+    }
+
+    if (field === "phone") {
+      input.type = "tel";
+    }
+
+    if (field === fields[0]) {
+      input.required = true;
+    }
+
+    inputs[field] = input;
+
+  }
+
+  // SAVE AND CLEAR BUTTONS
+
+  const save = el(
+    "button",
+    "Save record",
+    form
+  );
+
+  save.className = "gold";
+
+  btn(form, "Clear", () => {
+
+    editing = null;
+
+    form.reset();
+
+    save.textContent = "Save record";
+
+  });
+
+  // SAVE RECORD
+
+  form.onsubmit = async event => {
+
+    event.preventDefault();
+
+    save.disabled = true;
+
+    try {
+
+      const data = Object.fromEntries(
+
+        fields.map(field => [
+          field,
+          inputs[field].value.trim()
+        ])
+
+      );
+
+      if (key === "finance") {
+
+        if (
+          !data.amount ||
+          !Number.isFinite(Number(data.amount)) ||
+          Number(data.amount) < 0
+        ) {
+
+          throw Error("Enter valid amount");
+
+        }
+
+        data.amount = Number(data.amount);
+
+      }
+
+      if (
+        key === "gallery" &&
+        data.url &&
+        !/^https:\/\//i.test(data.url)
+      ) {
+
+        throw Error("Use HTTPS media URL");
+
+      }
+
+      await mutate(
+        key,
+        editing,
+        data,
+        editing ? "update" : "create"
+      );
+
+      await openModule(key);
+
+    } catch (error) {
+
+      fail(error);
+
+    } finally {
+
+      save.disabled = false;
+
+    }
+
+  };
+
+  // SEARCH RECORDS
+
+  const search = el(
+    "input",
+    undefined,
+    view
+  );
+
+  search.placeholder = "Search records";
+
+  search.setAttribute(
+    "aria-label",
+    "Search records"
+  );
+
+  const list = el("div", undefined, view);
+
+  const snapshot = await getDocs(
+    collection(db, key)
+  );
+
+  if (currentVersion !== version) return;
+
+  // DISPLAY RECORDS
+
+  function renderRecords() {
+
+    list.replaceChildren();
+
+    let count = 0;
+
+    for (const record of snapshot.docs) {
+
+      const data = record.data();
+
+      const matches = fields.some(
+        field =>
+          String(data[field] ?? "")
+            .toLowerCase()
+            .includes(search.value.toLowerCase())
+      );
+
+      if (!matches) continue;
+
+      count++;
+
+      const card = el(
+        "article",
+        undefined,
+        list
+      );
+
+      el(
+        "h3",
+        String(data[fields[0]] || record.id),
+        card
+      );
+
+      for (const field of fields.slice(1)) {
+
+        el(
+          "p",
+          `${field}: ${data[field] ?? ""}`,
+          card
+        );
+
+      }
+
+      // EDIT RECORD
+
+      btn(card, "Edit", () => {
+
+        editing = record.id;
+
+        for (const field of fields) {
+
+          inputs[field].value =
+            data[field] ?? "";
+
+        }
+
+        save.textContent = "Update record";
+
+        form.scrollIntoView({
+          behavior: "smooth"
+        });
+
+      });
+
+      // DELETE RECORD
+
+      const remove = btn(
+        card,
+        "Delete",
+        async () => {
+
+          if (confirm("Delete this record?")) {
+
+            await mutate(
+              key,
+              record.id,
+              null,
+              "delete"
+            );
+
+            await openModule(key);
+
+          }
+
+        }
+      );
+
+      remove.className = "danger";
+
+    }
+
+    if (!count) {
+
+      el(
+        "p",
+        snapshot.size
+          ? "No matching records."
+          : "No records yet. Add your first record above.",
+        list
+      );
+
+    }
+
+  }
+
+  search.oninput = renderRecords;
+
+  renderRecords();
+
+}
 
 </script>
 
