@@ -10,7 +10,7 @@ content="width=device-width, initial-scale=1">
 
 <meta name="theme-color" content="#0B1930">
 
-<title>PGFC Royal Liquid Glass V3.0.7</title>
+<title>PGFC Royal Liquid Glass V3.0.8</title>
 
 <style>
 
@@ -414,7 +414,7 @@ footer {
 }
 
 
-/* V3.0.7 sidebar */
+/* V3.0.8 sidebar */
 .layout{grid-template-columns: minmax(245px,280px) minmax(0,1fr)}
 #nav{padding:16px;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
 #nav button{white-space:normal;overflow-wrap:anywhere;padding:12px;min-height:44px}
@@ -696,7 +696,7 @@ input[type=file]{width:100%;max-width:100%;min-width:0;box-sizing:border-box;} .
 
   <br>
 
-  Royal Liquid Glass V3.0.7
+  Royal Liquid Glass V3.0.8
 
   <br><br>
 
@@ -1939,7 +1939,7 @@ async function renderDashboard(
 
     "p",
 
-    "Portal: PGFC Royal Liquid Glass V3.0.7",
+    "Portal: PGFC Royal Liquid Glass V3.0.8",
 
     system
 
@@ -4859,7 +4859,7 @@ async function pgfcOpenPublisher(
 
   const imageInput = addField(
 
-    "Public Image URL (HTTPS)",
+    key === "gallery" ? "Public Media URL (HTTPS)" : "Public Image URL (HTTPS)",
 
     existing?.imageUrl || "",
 
@@ -4869,7 +4869,7 @@ async function pgfcOpenPublisher(
 
   imageInput.maxLength = 2048;
   const mediaFolder = {leadership:"Leadership",departments:"Departments",events:"Events",gallery:"Gallery",news:"News",content:"Documents"}[key];
-  if(mediaFolder) pgfcMediaPicker(form,imageInput,mediaFolder,currentVersion);
+  if(mediaFolder) pgfcMediaPicker(form,imageInput,mediaFolder,currentVersion,key === "gallery");
 
 
 // ==========================================
