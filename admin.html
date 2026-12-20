@@ -10,7 +10,7 @@ content="width=device-width, initial-scale=1">
 
 <meta name="theme-color" content="#0B1930">
 
-<title>PGFC Royal Liquid Glass V3.0.3</title>
+<title>PGFC Royal Liquid Glass V3.0.4</title>
 
 <style>
 
@@ -414,7 +414,7 @@ footer {
 }
 
 
-/* V3.0.3 sidebar */
+/* V3.0.4 sidebar */
 .layout{grid-template-columns: minmax(245px,280px) minmax(0,1fr)}
 #nav{padding:16px;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
 #nav button{white-space:normal;overflow-wrap:anywhere;padding:12px;min-height:44px}
@@ -434,6 +434,7 @@ footer {
 }
 @media(prefers-reduced-motion:reduce){#nav{transition:none!important}}
 
+ .pgfc-custom-logo{width:100%;height:100%;max-width:76px;max-height:76px;object-fit:contain} #pgfcAdminBrand .pgfc-custom-logo,#pgfcNavBrand .pgfc-custom-logo{width:42px;height:42px} #nav button[data-key]{display:block;width:100%;text-align:left}
 </style>
 
 </head>
@@ -450,7 +451,7 @@ footer {
 
   <div>
 
-    <b>PGFC</b>
+    <b id="pgfcAdminBrand"><span>PGFC</span></b>
 
     <small>ROYAL ADMINISTRATION</small>
 
@@ -523,11 +524,11 @@ footer {
 
   <!-- PGFC LOGO -->
 
-  <div class="logo">
+  <div class="logo"><span>
 
     PGFC
 
-  </div>
+  </span></div>
 
   <h1>Welcome Back</h1>
 
@@ -693,7 +694,7 @@ footer {
 
   <br>
 
-  Royal Liquid Glass V3.0.3
+  Royal Liquid Glass V3.0.4
 
   <br><br>
 
@@ -736,6 +737,7 @@ import {
   doc,
   getDoc,
   getDocs,
+  query, where, documentId, onSnapshot,
   writeBatch,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
@@ -1374,6 +1376,7 @@ const moduleIcons = {
   security: "◇",
 
   socialMedia: "↗",
+  contactInfo: "☎", branding: "◈",
   settings: "⚙"
 
 };
@@ -1388,6 +1391,7 @@ const menu = {
   dashboard: "Dashboard",
 
   socialMedia: "Social Media Management",
+  contactInfo: "Contact Information Management", branding: "Branding Management",
 
   members: "Members",
 
@@ -1477,10 +1481,10 @@ function btn(parent, text, action) {
 // =====================================
 
 const navHead=el('div',undefined,$('nav')); navHead.className='pgfc-nav-head';
-el('span','PGFC • MENU',navHead);
+const navBrand=el('span',undefined,navHead);navBrand.id='pgfcNavBrand';el('span','PGFC • MENU',navBrand);
 const closeMenu=btn(navHead,'✕',()=>setPgfcMenu(false,true));closeMenu.id='pgfcCloseMenu';closeMenu.setAttribute('aria-label','Close menu');
 $('nav').insertAdjacentHTML('beforeend', "    <section id=\"pgfcModuleFinder\" class=\"panel\" aria-label=\"Find admin module\">\n<label for=\"pgfcModuleSearch\">Search admin modules</label>\n<input id=\"pgfcModuleSearch\" type=\"search\" placeholder=\"Search: Social Media, Members, Events\u2026\" autocomplete=\"off\" style=\"width:100%;font-size:16px\">\n<div id=\"pgfcModuleResults\" aria-live=\"polite\" style=\"margin-top:8px\"></div>\n<button id=\"pgfcSocialShortcut\" type=\"button\" class=\"gold\">\u2197 Social Media Management</button>\n</section>\n");
-const navGroups=[['OVERVIEW',['dashboard']],['ORGANIZATION',['members','leadership','departments','events','finance','applications']],['WEBSITE & MEDIA',['content','socialMedia','gallery','news']],['SYSTEM',['security','settings']]];
+const navGroups=[['OVERVIEW',['dashboard']],['ORGANIZATION',['members','leadership','departments','events','finance','applications']],['WEBSITE & MEDIA',['content','socialMedia','contactInfo','branding','gallery','news']],['SYSTEM',['security','settings']]];
 for(const [group,keys] of navGroups){
  const label=el('div',group,$('nav'));label.className='pgfc-nav-group';
  for(const key of keys){const button=btn($('nav'),moduleIcons[key]+'  '+menu[key],()=>openModule(key));button.dataset.key=key;}
@@ -1492,7 +1496,7 @@ const navProfile=el('p','PGFC Administrator · Super Administrator',$('nav'));na
 // =====================================
 const moduleSearch = $("pgfcModuleSearch");
 const moduleResults = $("pgfcModuleResults");
-const moduleAliases = {socialMedia:"instagram snapchat whatsapp youtube facebook social links",members:"member people",content:"website publish",security:"activity logs"};
+const moduleAliases = {contactInfo:"phone mobile number email address whatsapp संपर्क",branding:"logo favicon image branding लोगो",socialMedia:"instagram snapchat whatsapp youtube facebook social links",members:"member people",content:"website publish",security:"activity logs"};
 function findModules(){
   moduleResults.replaceChildren();
   const q=moduleSearch.value.trim().toLowerCase();
@@ -1566,6 +1570,7 @@ async function openModule(key) {
 
   }
 
+  if (key === "contactInfo" || key === "branding") { await renderProfile(view,currentVersion,key); return; }
   if (key === "socialMedia") {
     await renderSocialMedia(view, currentVersion);
     return;
@@ -1929,7 +1934,7 @@ async function renderDashboard(
 
     "p",
 
-    "Portal: PGFC Royal Liquid Glass V3.0.3",
+    "Portal: PGFC Royal Liquid Glass V3.0.4",
 
     system
 
@@ -5898,6 +5903,25 @@ async function renderSocialMedia(view, currentVersion) {
   form.onsubmit = event => { event.preventDefault(); commit(false); };
   remove.onclick = () => { if(confirm('Remove all public social links?')) commit(true); };
 }
+
+
+const profileDefaults={contact:{phone:'+918799940028',alternate:'',whatsapp:'+918799940028',email:'pgfc.official.2023@gmail.com',address:''},branding:{logo:'',favicon:''}};
+function profileValue(key,v){v=String(v||'').trim();if(!v)return '';if(['phone','alternate','whatsapp'].includes(key)){v=v.replace(/[\s()-]/g,'');if(/^\d{10}$/.test(v))v='+91'+v;if(!/^\+[1-9]\d{7,14}$/.test(v))throw Error('Invalid phone: '+key);}else if(key==='email'){if(v.length>254||! /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(v))throw Error('Invalid email');}else if(key==='address'){if(v.length>500)throw Error('Address too long');}else{const u=new URL(v);if(v.length>2048||u.protocol!=='https:'||u.username||u.password)throw Error('HTTPS image URL required');}return v;}
+function profileParse(kind,body){const raw=JSON.parse(body);if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('Invalid settings');return Object.fromEntries(Object.keys(profileDefaults[kind]).map(k=>[k,profileValue(k,raw[k]??profileDefaults[kind][k])]));}
+function profileImage(host,url){if(!host)return;host.querySelector(':scope > .pgfc-custom-logo')?.remove();for(const child of host.children)if(child.dataset.pgfcLogoHidden==='1'){child.hidden=false;delete child.dataset.pgfcLogoHidden;}if(!url)return;const img=document.createElement('img');img.className='pgfc-custom-logo';img.alt='PGFC';img.referrerPolicy='no-referrer';img.onload=()=>{if(!img.isConnected)return;for(const child of host.children)if(child!==img&&!child.hidden){child.hidden=true;child.dataset.pgfcLogoHidden='1';}img.hidden=false;};img.onerror=()=>img.remove();img.hidden=true;host.append(img);img.src=url;}
+function profileIcon(url){document.querySelector('#pgfcDynamicIcon')?.remove();if(url){const l=document.createElement('link');l.id='pgfcDynamicIcon';l.rel='icon';l.href=url;document.head.append(l);}}
+
+async function renderProfile(view,ver,key){
+ const uid=requireAdmin(),kind=key==='branding'?'branding':'contact',id='pgfc_'+kind+'_profile',ref=doc(db,'public_settings',id),active=()=>ver===version&&authorized&&auth.currentUser?.uid===uid;
+ const form=el('form',undefined,view);form.className='panel';el('h2',menu[key],form);el('p',kind==='branding'?'Use a public HTTPS image URL (PNG, JPG or WebP). Blank restores default.':'Blank fields are hidden from the public website.',form);
+ const labels={phone:'Official Mobile Number',alternate:'Alternate Mobile Number',whatsapp:'WhatsApp Number',email:'Official Email',address:'Office Address',logo:'Logo Image URL',favicon:'Favicon URL'};const inputs={};
+ for(const k of Object.keys(profileDefaults[kind])){const row=el('label',labels[k],form);const input=el('input',undefined,row);input.type=['phone','alternate','whatsapp'].includes(k)?'tel':k==='email'?'email':kind==='branding'?'url':'text';input.maxLength=kind==='branding'?2048:500;input.disabled=true;inputs[k]=input;}
+ const preview=el('div',undefined,form);if(kind==='branding'){btn(form,'Preview Logo',()=>{profileImage(preview,profileValue('logo',inputs.logo.value));});}
+ const label=el('label',undefined,form),approval=el('input',undefined,label);approval.type='checkbox';approval.style.cssText='display:inline-block;width:auto';label.append(' Approve for public publication');const save=el('button','Save & Publish',form);save.type='submit';save.className='gold';save.disabled=true;const reset=btn(form,'Restore Defaults',()=>{for(const k in inputs)inputs[k].value=profileDefaults[kind][k];});reset.disabled=true;const msg=el('p','Loading…',form);
+ try{const snap=await getDoc(ref);if(!active())return;const values=snap.exists()?profileParse(kind,snap.data().body):profileDefaults[kind];for(const k in inputs){inputs[k].value=values[k];inputs[k].disabled=false;}save.disabled=reset.disabled=false;msg.textContent='Ready';}catch(e){msg.textContent=e.message;return;}
+ form.onsubmit=async e=>{e.preventDefault();if(!active()||save.disabled)return;save.disabled=true;try{if(!approval.checked)throw Error('Confirm public publication');const values=Object.fromEntries(Object.entries(inputs).map(([k,input])=>[k,profileValue(k,input.value)]));const batch=writeBatch(db);batch.set(ref,{title:'PGFC '+kind+' profile',body:JSON.stringify(values),published:true,publishedAt:serverTimestamp()});batch.set(doc(collection(db,'activity')),{actor:uid,module:'settings',action:'Published '+kind+' profile',target:id,createdAt:serverTimestamp()});await batch.commit();if(active()){msg.textContent='Published successfully';approval.checked=false;}}catch(e){if(active())msg.textContent=e.message;}finally{if(active())save.disabled=false;}};
+}
+onSnapshot(query(collection(db,'public_settings'),where(documentId(),'==','pgfc_branding_profile'),where('published','==',true)),snap=>{let v=profileDefaults.branding;try{if(!snap.empty)v=profileParse('branding',snap.docs[0].data().body);}catch{}for(const host of document.querySelectorAll('.login .logo,#pgfcAdminBrand,#pgfcNavBrand'))profileImage(host,v.logo);profileIcon(v.favicon||v.logo);},()=>{});
 
 </script>
 
