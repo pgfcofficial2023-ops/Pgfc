@@ -1340,6 +1340,7 @@ const moduleIcons = {
 
   security: "◇",
 
+  socialMedia: "↗",
   settings: "⚙"
 
 };
@@ -1373,6 +1374,7 @@ const menu = {
 
   security: "Security & Activity",
 
+  socialMedia: "Social Media Management",
   settings: "Settings"
 
 };
@@ -1521,6 +1523,11 @@ async function openModule(key) {
 
     return;
 
+  }
+
+  if (key === "socialMedia") {
+    await renderSocialMedia(view, currentVersion);
+    return;
   }
 
   await renderManagement(
@@ -1780,7 +1787,8 @@ async function renderDashboard(
 
     ["+ Add Gallery", "gallery"],
 
-    ["Review Applications", "applications"]
+    ["Review Applications", "applications"],
+    ["Social Media Links", "socialMedia"]
 
   ];
 
@@ -5780,6 +5788,73 @@ console.info(
 // ==========================================
 // PGFC PHASE 2 - PART 2 END
 // ==========================================
+
+const socialPlatforms={instagram:['Instagram',['instagram.com','www.instagram.com']],snapchat:['Snapchat',['snapchat.com','www.snapchat.com']],whatsapp:['WhatsApp Group',['chat.whatsapp.com']],youtube:['YouTube',['youtube.com','www.youtube.com']],facebook:['Facebook',['facebook.com','www.facebook.com','m.facebook.com']]};
+function validSocial(key,value){try{const u=new URL(value);return value.length<=2048 && u.protocol==='https:' && !u.username && !u.password && !u.port && socialPlatforms[key][1].includes(u.hostname) && u.pathname.length>1 && (key!=='whatsapp'||/^\/[A-Za-z0-9_-]+\/?$/.test(u.pathname));}catch{return false;}}
+
+async function renderSocialMedia(view, currentVersion) {
+  const uid = requireAdmin();
+  const active = () => currentVersion === version && authorized && auth.currentUser?.uid === uid;
+  const ref = doc(db, 'public_settings', 'pgfc_social_links');
+  const form = el('form', undefined, view); form.className = 'panel';
+  el('h2', 'Official Social Media Links', form);
+  el('p', 'Blank fields are removed from the website. WhatsApp invite links are public; enable group join approval before publishing.', form);
+  const inputs = {};
+  for (const [key,[label]] of Object.entries(socialPlatforms)) {
+    const row = el('label', label, form);
+    const input = el('input', undefined, row); input.type = 'url'; input.maxLength = 2048; input.placeholder = 'https://…'; input.disabled = true; inputs[key] = input;
+  }
+  const approvalLabel = el('label', undefined, form);
+  const approval = el('input', undefined, approvalLabel); approval.type = 'checkbox'; approval.style.cssText = 'display:inline-block;width:auto;margin-right:8px';
+  approvalLabel.append('I approve these links for public publication.');
+  const save = el('button', 'Publish / Update Links', form); save.type = 'submit'; save.className = 'gold';
+  const remove = el('button', 'Remove All Links', form); remove.type = 'button'; remove.className = 'danger';
+  const reload = btn(form, 'Refresh', () => openModule('socialMedia'));
+  const message = el('p', 'Loading saved links…', form); message.setAttribute('role','status');
+  let busy = false, ready = false;
+  function controls(){ for(const input of Object.values(inputs)) input.disabled = busy || !ready; approval.disabled = busy || !ready; save.disabled = remove.disabled = busy || !ready; reload.disabled = busy; }
+  controls();
+  try {
+    const snapshot = await getDoc(ref);
+    if (!active()) return;
+    const data = snapshot.exists() ? JSON.parse(snapshot.data().body) : {};
+    if (!data || typeof data !== 'object' || Array.isArray(data)) throw Error('Invalid stored social links.');
+    for(const key of Object.keys(inputs)) inputs[key].value = typeof data[key] === 'string' ? data[key] : '';
+    ready = true; message.textContent = snapshot.exists() && snapshot.data().published ? 'Published links loaded.' : 'No published links.';
+  } catch(error) { if(active()) message.textContent = error.message; }
+  controls();
+  async function commit(clearAll){
+    if(!active() || busy || !ready) return;
+    busy = true; controls();
+    try {
+      requireAdmin();
+      const admin = await getDoc(doc(db,'admins',uid));
+      if(!active()) return;
+      if(!admin.exists() || admin.data().active !== true || admin.data().role !== 'superadmin') throw Error('Superadmin access required.');
+      const values = {};
+      if(!clearAll){
+        if(!approval.checked) throw Error('Confirm publication approval.');
+        for(const [key,input] of Object.entries(inputs)){
+          const value = input.value.trim(); if(!value) continue;
+          if(!validSocial(key,value)) throw Error('Invalid '+socialPlatforms[key][0]+' URL.');
+          values[key] = value;
+        }
+      }
+      const empty = !Object.keys(values).length;
+      if(empty && !clearAll && !confirm('Remove all public social links?')) return;
+      const batch = writeBatch(db);
+      if(empty) batch.delete(ref); else batch.set(ref,{title:'PGFC Social Media Links',body:JSON.stringify(values),published:true,publishedAt:serverTimestamp()});
+      batch.set(doc(collection(db,'activity')),{actor:uid,module:'settings',action:empty?'Social Links Removed':'Social Links Published',target:'pgfc_social_links',createdAt:serverTimestamp()});
+      await batch.commit();
+      if(!active()) return;
+      if(empty) for(const input of Object.values(inputs)) input.value = '';
+      approval.checked = false; message.textContent = empty?'All links removed.':'Links published successfully.'; status(message.textContent);
+    } catch(error){ if(active()) { message.textContent = error.message; fail(error); } }
+    finally { busy = false; controls(); }
+  }
+  form.onsubmit = event => { event.preventDefault(); commit(false); };
+  remove.onclick = () => { if(confirm('Remove all public social links?')) commit(true); };
+}
 
 </script>
 
