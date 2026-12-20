@@ -10,7 +10,7 @@ content="width=device-width, initial-scale=1">
 
 <meta name="theme-color" content="#0B1930">
 
-<title>PGFC Royal Liquid Glass V3.0.4</title>
+<title>PGFC Royal Liquid Glass V3.0.5</title>
 
 <style>
 
@@ -414,7 +414,7 @@ footer {
 }
 
 
-/* V3.0.4 sidebar */
+/* V3.0.5 sidebar */
 .layout{grid-template-columns: minmax(245px,280px) minmax(0,1fr)}
 #nav{padding:16px;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
 #nav button{white-space:normal;overflow-wrap:anywhere;padding:12px;min-height:44px}
@@ -694,7 +694,7 @@ footer {
 
   <br>
 
-  Royal Liquid Glass V3.0.4
+  Royal Liquid Glass V3.0.5
 
   <br><br>
 
@@ -1352,6 +1352,7 @@ const modules = {
 // =====================================
 
 const moduleIcons = {
+  mediaManager: "▧",
 
   dashboard: "◈",
 
@@ -1387,6 +1388,7 @@ const moduleIcons = {
 // =====================================
 
 const menu = {
+  mediaManager: "Media Manager",
 
   dashboard: "Dashboard",
 
@@ -1484,7 +1486,7 @@ const navHead=el('div',undefined,$('nav')); navHead.className='pgfc-nav-head';
 const navBrand=el('span',undefined,navHead);navBrand.id='pgfcNavBrand';el('span','PGFC • MENU',navBrand);
 const closeMenu=btn(navHead,'✕',()=>setPgfcMenu(false,true));closeMenu.id='pgfcCloseMenu';closeMenu.setAttribute('aria-label','Close menu');
 $('nav').insertAdjacentHTML('beforeend', "    <section id=\"pgfcModuleFinder\" class=\"panel\" aria-label=\"Find admin module\">\n<label for=\"pgfcModuleSearch\">Search admin modules</label>\n<input id=\"pgfcModuleSearch\" type=\"search\" placeholder=\"Search: Social Media, Members, Events\u2026\" autocomplete=\"off\" style=\"width:100%;font-size:16px\">\n<div id=\"pgfcModuleResults\" aria-live=\"polite\" style=\"margin-top:8px\"></div>\n<button id=\"pgfcSocialShortcut\" type=\"button\" class=\"gold\">\u2197 Social Media Management</button>\n</section>\n");
-const navGroups=[['OVERVIEW',['dashboard']],['ORGANIZATION',['members','leadership','departments','events','finance','applications']],['WEBSITE & MEDIA',['content','socialMedia','contactInfo','branding','gallery','news']],['SYSTEM',['security','settings']]];
+const navGroups=[['OVERVIEW',['dashboard']],['ORGANIZATION',['members','leadership','departments','events','finance','applications']],['WEBSITE & MEDIA',['content','socialMedia','contactInfo','branding','mediaManager','gallery','news']],['SYSTEM',['security','settings']]];
 for(const [group,keys] of navGroups){
  const label=el('div',group,$('nav'));label.className='pgfc-nav-group';
  for(const key of keys){const button=btn($('nav'),moduleIcons[key]+'  '+menu[key],()=>openModule(key));button.dataset.key=key;}
@@ -1496,7 +1498,7 @@ const navProfile=el('p','PGFC Administrator · Super Administrator',$('nav'));na
 // =====================================
 const moduleSearch = $("pgfcModuleSearch");
 const moduleResults = $("pgfcModuleResults");
-const moduleAliases = {contactInfo:"phone mobile number email address whatsapp संपर्क",branding:"logo favicon image branding लोगो",socialMedia:"instagram snapchat whatsapp youtube facebook social links",members:"member people",content:"website publish",security:"activity logs"};
+const moduleAliases = {mediaManager:"upload photo video pdf imagekit media library",contactInfo:"phone mobile number email address whatsapp संपर्क",branding:"logo favicon image branding लोगो",socialMedia:"instagram snapchat whatsapp youtube facebook social links",members:"member people",content:"website publish",security:"activity logs"};
 function findModules(){
   moduleResults.replaceChildren();
   const q=moduleSearch.value.trim().toLowerCase();
@@ -1570,6 +1572,7 @@ async function openModule(key) {
 
   }
 
+  if (key === "mediaManager") { await renderMediaManager(view,currentVersion); return; }
   if (key === "contactInfo" || key === "branding") { await renderProfile(view,currentVersion,key); return; }
   if (key === "socialMedia") {
     await renderSocialMedia(view, currentVersion);
@@ -1934,7 +1937,7 @@ async function renderDashboard(
 
     "p",
 
-    "Portal: PGFC Royal Liquid Glass V3.0.4",
+    "Portal: PGFC Royal Liquid Glass V3.0.5",
 
     system
 
@@ -5922,6 +5925,33 @@ async function renderProfile(view,ver,key){
  form.onsubmit=async e=>{e.preventDefault();if(!active()||save.disabled)return;save.disabled=true;try{if(!approval.checked)throw Error('Confirm public publication');const values=Object.fromEntries(Object.entries(inputs).map(([k,input])=>[k,profileValue(k,input.value)]));const batch=writeBatch(db);batch.set(ref,{title:'PGFC '+kind+' profile',body:JSON.stringify(values),published:true,publishedAt:serverTimestamp()});batch.set(doc(collection(db,'activity')),{actor:uid,module:'settings',action:'Published '+kind+' profile',target:id,createdAt:serverTimestamp()});await batch.commit();if(active()){msg.textContent='Published successfully';approval.checked=false;}}catch(e){if(active())msg.textContent=e.message;}finally{if(active())save.disabled=false;}};
 }
 onSnapshot(query(collection(db,'public_settings'),where(documentId(),'==','pgfc_branding_profile'),where('published','==',true)),snap=>{let v=profileDefaults.branding;try{if(!snap.empty)v=profileParse('branding',snap.docs[0].data().body);}catch{}for(const host of document.querySelectorAll('.login .logo,#pgfcAdminBrand,#pgfcNavBrand'))profileImage(host,v.logo);profileIcon(v.favicon||v.logo);},()=>{});
+
+async function renderMediaManager(view, ver) {
+ const uid=requireAdmin();
+ const active=()=>authorized && version===ver && auth.currentUser?.uid===uid;
+ const api='https://pgfc-media-api.pgfc-official-2023.workers.dev';
+ const folders=['Branding','Members','Leadership','Departments','Events','Gallery','News','Social_Service','Videos','Documents'];
+ const panel=el('section',undefined,view);panel.className='panel';
+ el('h2','PGFC Media Manager',panel);
+ el('p','Public media only. Never upload confidential documents. Uploading does not publish a website entry.',panel);
+ const message=el('p','Ready for connection test.',panel);message.setAttribute('role','status');
+ const controls=el('div',undefined,panel);controls.style.cssText='display:flex;flex-wrap:wrap;gap:8px';
+ const folder=el('select',undefined,panel);folder.setAttribute('aria-label','Media folder');for(const f of folders){const o=el('option',f,folder);o.value=f;}folder.value='Gallery';
+ const file=el('input',undefined,panel);file.type='file';file.accept='image/jpeg,image/png,image/webp,video/mp4,application/pdf';file.setAttribute('aria-label','Choose public media');
+ const label=el('label',undefined,panel), consent=el('input',undefined,label);consent.type='checkbox';consent.style.cssText='width:auto;display:inline-block';label.append(' I have permission to upload this file publicly.');
+ const list=el('div',undefined,panel);list.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin-top:12px';
+ let busy=false,next=null;
+ async function call(path,options={}){requireAdmin();if(!active())throw Error('Session changed');const token=await auth.currentUser.getIdToken();if(!active())throw Error('Session changed');const response=await fetch(api+path,{...options,headers:{Authorization:'Bearer '+token}});const data=await response.json();if(!response.ok||!data.success)throw Error((data.error||'API request failed')+(data.upstreamStatus?' (ImageKit '+data.upstreamStatus+')':'')+' [HTTP '+response.status+']');return data;}
+ async function run(action){if(busy||!active())return;busy=true;for(const c of panel.querySelectorAll('button,input,select'))c.disabled=true;message.textContent='Working…';try{await action();}catch(e){if(active())message.textContent=e.message;}finally{busy=false;if(active()){for(const c of panel.querySelectorAll('button,input,select'))c.disabled=false;more.disabled=next===null;}}}
+ function safeUrl(value){try{const u=new URL(value);return u.protocol==='https:'&&u.hostname==='ik.imagekit.io'&&!u.username&&!u.password?u.href:null;}catch{return null;}}
+ function show(item){const card=el('article',undefined,list);card.className='panel';card.style.minWidth='0';const url=safeUrl(item.url);if(url&&/\.(jpg|jpeg|png|webp)$/i.test(new URL(url).pathname)){const img=el('img',undefined,card);img.src=url;img.alt='Media preview';img.loading='lazy';img.style.cssText='width:100%;height:150px;object-fit:contain';}const name=el('p',item.name||'Media',card);name.style.overflowWrap='anywhere';el('p',Math.round((item.size||0)/1024)+' KB',card);if(url){const a=el('a','Open media',card);a.href=url;a.target='_blank';a.rel='noopener noreferrer';const field=el('input',undefined,card);field.value=url;field.readOnly=true;field.setAttribute('aria-label','Public media URL');btn(card,'Copy URL',async()=>{try{await navigator.clipboard.writeText(url);message.textContent='URL copied.';}catch{field.focus();field.select();message.textContent='Select and copy the URL manually.';}});}btn(card,'Delete permanently',()=>{if(!confirm('Permanently delete this file? Existing website links may break.'))return;return run(async()=>{await call('/files?fileId='+encodeURIComponent(item.fileId),{method:'DELETE'});if(active()){await load(0);message.textContent='File deleted.';}});});}
+ async function load(skip=0){const selected=folder.value;const data=await call('/files?folder='+encodeURIComponent(selected)+'&skip='+skip);if(!active())return;if(skip===0)list.replaceChildren();for(const item of data.files)show(item);next=data.nextSkip;message.textContent=data.files.length?'Media loaded.':'No files on this page.';}
+ btn(controls,'Test Connection',()=>run(async()=>{await call('/verify');await call('/connection');if(active())message.textContent='Firebase superadmin verified. ImageKit connected.';}));
+ btn(controls,'Refresh Library',()=>run(()=>load(0)));
+ const upload=btn(controls,'Upload File',()=>run(async()=>{const selected=file.files[0];if(!selected||!consent.checked)throw Error('Choose a file and confirm public permission.');const limits={'image/jpeg':10,'image/png':10,'image/webp':10,'video/mp4':25,'application/pdf':10};if(!limits[selected.type]||selected.size>limits[selected.type]*1024*1024)throw Error('Unsupported file type or size.');const body=new FormData();body.set('file',selected);body.set('folder',folder.value);body.set('consent','true');const result=await call('/upload',{method:'POST',body});if(!active())return;file.value='';consent.checked=false;list.replaceChildren();show(result.file);next=null;message.textContent='Upload successful. Copy the public URL or refresh the library.';}));upload.className='gold';
+ const more=btn(panel,'Load More',()=>run(()=>load(next)));more.disabled=true;
+ folder.onchange=()=>{list.replaceChildren();next=null;more.disabled=true;message.textContent='Folder selected. Refresh library.';};
+}
 
 </script>
 
