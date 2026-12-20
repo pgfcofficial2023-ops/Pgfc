@@ -10,7 +10,7 @@ content="width=device-width, initial-scale=1">
 
 <meta name="theme-color" content="#0B1930">
 
-<title>PGFC Royal Liquid Glass V3.0.8</title>
+<title>PGFC Royal Liquid Glass V4.0.0</title>
 
 <style>
 
@@ -25,8 +25,8 @@ content="width=device-width, initial-scale=1">
   --glass: #FFFFFF0D;
   --line: #FFFFFF29;
   --base: #0B1930;
-  --gold: #D4AF37;
-  --accent: #F1D77D;
+  --gold: #60A5FA;
+  --accent: #A5F3FC;
   --input: #0B1930;
   --bg: radial-gradient(
     ellipse at 85% 0%,
@@ -41,12 +41,12 @@ content="width=device-width, initial-scale=1">
   --muted: #53647B;
   --glass: #FFFFFFB8;
   --line: #102B5026;
-  --base: #E2E9F4;
-  --accent: #785B09;
+  --base: #EAF7FF;
+  --accent: #075985;
   --input: #FFFFFF;
   --bg: linear-gradient(
     135deg,
-    #DBE5F4,
+    #BAE6FD,
     #F5F7FA
   );
 }
@@ -144,8 +144,8 @@ button:disabled {
 button.gold {
   background: linear-gradient(
     120deg,
-    #F1D77D,
-    #D4AF37
+    #A5F3FC,
+    #60A5FA
   );
   color: #0B1930;
   font-weight: 700;
@@ -172,9 +172,9 @@ nav button {
 }
 
 nav button.active {
-  background: #D4AF3722;
+  background: #60A5FA22;
   color: var(--accent);
-  border-color: #D4AF3766;
+  border-color: #60A5FA66;
 }
 
 main {
@@ -215,7 +215,7 @@ article {
   color: var(--accent);
   font-weight: 900;
   letter-spacing: 2px;
-  box-shadow: 0 0 30px #D4AF3722;
+  box-shadow: 0 0 30px #60A5FA22;
 }
 
 .login input,
@@ -414,7 +414,7 @@ footer {
 }
 
 
-/* V3.0.8 sidebar */
+/* V4.0.0 sidebar */
 .layout{grid-template-columns: minmax(245px,280px) minmax(0,1fr)}
 #nav{padding:16px;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
 #nav button{white-space:normal;overflow-wrap:anywhere;padding:12px;min-height:44px}
@@ -439,7 +439,7 @@ footer {
 input[type=file]{width:100%;max-width:100%;min-width:0;box-sizing:border-box;} .pgfc-media-picker{min-width:0;max-width:100%;margin:8px 0 16px;overflow-wrap:anywhere;} .pgfc-media-picker button{margin:4px;max-width:100%;white-space:normal;} .pgfc-media-choice{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0;} .pgfc-media-choice img{width:64px;height:64px;object-fit:contain;} .pgfc-media-choice span{min-width:0;overflow-wrap:anywhere;}
 </style>
 
-</head>
+<style>:root[data-theme=light]{--gold:#0369A1;--accent:#075985;--bg:linear-gradient(135deg,#BAE6FD,#EAF7FF,#FFFFFF);--line:#07598530}:root:not([data-theme=light]){--gold:#60A5FA;--accent:#A5F3FC}</style></head>
 
 <body>
 
@@ -696,7 +696,7 @@ input[type=file]{width:100%;max-width:100%;min-width:0;box-sizing:border-box;} .
 
   <br>
 
-  Royal Liquid Glass V3.0.8
+  Royal Liquid Glass V4.0.0
 
   <br><br>
 
@@ -1939,7 +1939,7 @@ async function renderDashboard(
 
     "p",
 
-    "Portal: PGFC Royal Liquid Glass V3.0.8",
+    "Portal: PGFC Royal Liquid Glass V4.0.0",
 
     system
 
@@ -2122,7 +2122,7 @@ async function renderDashboard(
 
     bar.style.background =
 
-      "linear-gradient(90deg,#AD8725,#D4AF37,#F1D77D)";
+      "linear-gradient(90deg,#AD8725,#60A5FA,#A5F3FC)";
 
   }
 
@@ -4868,6 +4868,15 @@ async function pgfcOpenPublisher(
   );
 
   imageInput.maxLength = 2048;
+  let posterInput;
+  if(key === "gallery") {
+    imageInput.value = existing?.imageUrl || original.url || "";
+    let poster = "";
+    try {const u=new URL(imageInput.value);poster=new URLSearchParams(u.hash.slice(1)).get("pgfc-poster")||"";u.hash="";imageInput.value=u.href;}catch{}
+    posterInput=addField("Custom video thumbnail URL (optional HTTPS)",poster,"url");
+    pgfcMediaPicker(form,posterInput,"Gallery",currentVersion,false);
+  }
+
   const mediaFolder = {leadership:"Leadership",departments:"Departments",events:"Events",gallery:"Gallery",news:"News",content:"Documents"}[key];
   if(mediaFolder) pgfcMediaPicker(form,imageInput,mediaFolder,currentVersion,key === "gallery");
 
@@ -4988,6 +4997,7 @@ async function pgfcOpenPublisher(
     if (imageInput.value.trim()) {
 
       data.imageUrl = imageInput.value.trim();
+      if(posterInput?.value.trim()) {const u=new URL(data.imageUrl),p=new URL(posterInput.value.trim());if(p.protocol!=="https:"||! /\.(mp4|mov|webm|ogv|ogg)$/i.test(u.pathname))throw Error("Thumbnail requires HTTPS image and video URL");u.hash=new URLSearchParams({"pgfc-poster":p.href}).toString();data.imageUrl=u.href;if(data.imageUrl.length>2048)throw Error("Media URL too long");}
 
     }
 
