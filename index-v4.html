@@ -16690,14 +16690,14 @@ function renderGallery(records) {
         const card = buildCard({...record,imageUrl:"",photoUrl:"",url:"",videoUrl:"",documentUrl:"",link:""},"gallery");
         if (url) {
             const media = createElement(type === "video" ? "video" : "img");
-            if (type === "video") { media.controls = true; media.preload = "metadata"; media.playsInline = true; }
+            if (type === "video") { media.controls = false; media.preload = "metadata"; media.playsInline = true; media.tabIndex = 0; media.setAttribute("role","button"); media.setAttribute("aria-label",labels[2]); media.dataset.pgfcVideo = url; }
             else { media.classList.add("pgfc-gallery-zoomable"); media.tabIndex = 0; media.setAttribute("role","button"); media.alt = localizedText(record.title) || "PGFC"; media.loading = "lazy"; media.decoding = "async"; }
             media.referrerPolicy = "no-referrer";
             media.addEventListener("error",()=>{media.replaceWith(createElement("p","",labels[1]));},{once:true});
             media.src = url; card.prepend(media);
             if (type === "photo") {
                 const button = createElement("button","pgfc-live-link",labels[2]); button.type="button"; button.dataset.pgfcOpenPhoto="true"; card.append(button);
-            } else { const button = createElement("button","pgfc-live-link",labels[2]); button.type="button"; button.addEventListener("click",()=>{media.scrollIntoView({block:"center"}); media.play().catch(()=>{});}); card.append(button); }
+            } else { const button = createElement("button","pgfc-live-link",labels[2]); button.type="button"; button.dataset.pgfcVideo = url; card.append(button); }
         } else card.prepend(createElement("p","",labels[1]));
         grid.append(card);
     }
@@ -22126,7 +22126,7 @@ if (document.readyState === "loading") {
 <!-- =========================================
      PGFC ROYAL LIQUID GLASS V4.0
      PART 8 - FINAL INTEGRATION
-     RELEASE: 4.0.9
+     RELEASE: 4.1.0
      ========================================= -->
 
 <style>
@@ -22396,7 +22396,7 @@ button, select {
 
     <span>PGFC Royal Liquid Glass</span>
 
-    <span> • V4.0.9 • </span>
+    <span> • V4.1.0 • </span>
 
     <span>Est. 2023</span>
 
@@ -22485,7 +22485,7 @@ const RELEASE = Object.freeze({
 
     name: "PGFC Royal Liquid Glass",
 
-    version: "4.0.9",
+    version: "4.1.0",
 
     production: false,
 
@@ -24336,7 +24336,7 @@ function initializeFinalRelease() {
 
     console.info(
 
-        "PGFC Royal Liquid Glass V4.0.9",
+        "PGFC Royal Liquid Glass V4.1.0",
 
         "Final integration initialized."
 
@@ -24469,6 +24469,13 @@ function zoom(v){z=Math.max(.25,Math.min(5,v));draw();} function reset(){z=1;x=y
 document.addEventListener('click',e=>{const target=e.target.closest?.('#publicGallery img.pgfc-gallery-zoomable, #publicGallery [data-pgfc-open-photo], #publicGallery .pgfc-live-card a');if(!target)return;const el=target.matches('img')?target:target.closest('.pgfc-live-card')?.querySelector('img.pgfc-gallery-zoomable');if(!el)return;e.preventDefault();e.stopImmediatePropagation();open(el);},true);document.addEventListener('keydown',e=>{const el=e.target.closest?.('#publicGallery img.pgfc-gallery-zoomable');if(el&&['Enter',' '].includes(e.key)){e.preventDefault();open(el);}if(d.open&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();x+=e.key==='ArrowLeft'?60:e.key==='ArrowRight'?-60:0;y+=e.key==='ArrowUp'?60:e.key==='ArrowDown'?-60:0;draw();}if(d.open&&['+','=','-','0'].includes(e.key)){e.preventDefault();if(e.key==='0')reset();else zoom(z+(e.key==='-'?-.25:.25));}});
 for(const b of d.querySelectorAll('[data-pv]'))b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const a=b.dataset.pv;if(a==='close')d.close();if(a==='in')zoom(z+.25);if(a==='out')zoom(z-.25);if(a==='reset')reset();});d.addEventListener('close',()=>{document.body.style.overflow=overflow;points.clear();distance=0;img.removeAttribute('src');prior?.focus();});stage.addEventListener('wheel',e=>{e.preventDefault();zoom(z+(e.deltaY<0?.25:-.25));},{passive:false});stage.addEventListener('dblclick',()=>z!==1?reset():zoom(2));
 function dist(){const [a,b]=points.values();return a&&b?Math.hypot(a.x-b.x,a.y-b.y):0;} stage.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();stage.setPointerCapture(e.pointerId);points.set(e.pointerId,{x:e.clientX,y:e.clientY});distance=dist();});stage.addEventListener('pointermove',e=>{const old=points.get(e.pointerId);if(!old)return;points.set(e.pointerId,{x:e.clientX,y:e.clientY});if(points.size===2){const n=dist();if(distance>0)zoom(z*n/distance);distance=n;}else if(points.size===1){x+=e.clientX-old.x;y+=e.clientY-old.y;draw();}});for(const event of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(event,e=>{points.delete(e.pointerId);distance=dist();});window.addEventListener('resize',()=>{if(d.open)draw();});if(window.ResizeObserver)new ResizeObserver(()=>{if(d.open)draw();}).observe(stage);})();
+</script>
+<style>
+#pgfcVideoViewer{position:fixed;inset:0;margin:0;border:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;box-sizing:border-box;background:#050a12;color:white;padding:12px;overflow:auto}#pgfcVideoViewer[open]{display:flex;flex-direction:column;gap:8px}#pgfcVideoViewer::backdrop{background:#050a12}#pgfcVideoViewer header{position:static;display:flex;justify-content:space-between;align-items:center;gap:8px;flex:none}#pgfcVideoViewer video{display:block;width:100%;height:100%;object-fit:contain;background:black;max-height:none;max-width:none}#pgfcVideoViewer .vv-stage{flex:1;min-height:100px;overflow:hidden}#pgfcVideoViewer .vv-controls{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;flex:none}#pgfcVideoViewer button,#pgfcVideoViewer select{background:#1e293b;color:white;border:1px solid #64748b;border-radius:10px;min-height:44px;padding:8px}#pgfcVideoViewer input{width:100%;accent-color:#d4af37}#pgfcVideoViewer input[data-vv=volume]{width:90px}#publicGallery video[data-pgfc-video]{cursor:pointer}
+</style>
+<dialog id="pgfcVideoViewer" aria-label="Video player"><header><strong class="vv-title">PGFC Video</strong><button type="button" data-vv="close" aria-label="Close">✕</button></header><div class="vv-stage"><video playsinline preload="metadata"></video></div><input data-vv="seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Video timeline"><div class="vv-controls"><output>0:00 / 0:00</output><button type="button" data-vv="back">−10s</button><button type="button" data-vv="play">Play</button><button type="button" data-vv="forward">+10s</button><button type="button" data-vv="mute">Mute</button><input data-vv="volume" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume"><select data-vv="speed" aria-label="Playback speed"><option>0.25</option><option>0.5</option><option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option><option>1.75</option><option>2</option></select><button type="button" data-vv="fit">Fit</button><button type="button" data-vv="full">Full Screen</button></div><div role="status" class="vv-status"></div></dialog>
+<script>
+(()=>{const d=document.getElementById('pgfcVideoViewer'),v=d.querySelector('video'),q=k=>d.querySelector('[data-vv="'+k+'"]'),status=d.querySelector('.vv-status');let prior,overflow='';const fmt=t=>Number.isFinite(t)?Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'):'0:00';function sync(){q('play').textContent=v.paused?'Play':'Pause';q('mute').textContent=v.muted?'Unmute':'Mute';q('seek').disabled=!Number.isFinite(v.duration);q('seek').value=v.duration>0?v.currentTime/v.duration*100:0;d.querySelector('output').textContent=fmt(v.currentTime)+' / '+fmt(v.duration);q('volume').value=v.volume;}function play(){if(v.paused)v.play().catch(()=>status.textContent='Press Play to start video.');else v.pause();}function jump(n){if(Number.isFinite(v.duration))v.currentTime=Math.max(0,Math.min(v.duration,v.currentTime+n));}function open(el){if(d.open)return;prior=el;status.textContent='';d.querySelector('.vv-title').textContent=el.closest('.pgfc-live-card')?.querySelector('h2,h3,h4')?.textContent||'PGFC Video';v.src=el.dataset.pgfcVideo;v.playbackRate=1;q('speed').value='1';overflow=document.body.style.overflow;d.showModal();document.body.style.overflow='hidden';sync();v.play().catch(()=>{});}document.addEventListener('click',e=>{const el=e.target.closest?.('#publicGallery [data-pgfc-video]');if(el){e.preventDefault();e.stopImmediatePropagation();open(el);}},true);document.addEventListener('keydown',e=>{const el=e.target.closest?.('#publicGallery video[data-pgfc-video]');if(el&&['Enter',' '].includes(e.key)){e.preventDefault();open(el);}});q('close').onclick=()=>d.close();q('play').onclick=play;q('back').onclick=()=>jump(-10);q('forward').onclick=()=>jump(10);q('mute').onclick=()=>{v.muted=!v.muted;sync();};q('volume').oninput=()=>{v.volume=Number(q('volume').value);v.muted=false;sync();};q('speed').onchange=()=>v.playbackRate=Number(q('speed').value);q('seek').oninput=()=>{if(Number.isFinite(v.duration))v.currentTime=Number(q('seek').value)*v.duration/100;};q('fit').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});v.style.objectFit='contain';};q('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(d.requestFullscreen)await d.requestFullscreen();else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen();else status.textContent='Screen-fit mode is active.';}catch{if(v.webkitEnterFullscreen){try{v.webkitEnterFullscreen();}catch{status.textContent='Screen-fit mode is active.';}}else status.textContent='Screen-fit mode is active.';}};for(const event of ['timeupdate','loadedmetadata','play','pause','volumechange','ended'])v.addEventListener(event,sync);v.addEventListener('error',()=>status.textContent='Video unavailable or format unsupported.');v.onclick=play;d.addEventListener('keydown',e=>{if(e.target.matches('input,select,button'))return;if(['ArrowLeft','ArrowRight',' '].includes(e.key)){e.preventDefault();if(e.key===' ')play();else jump(e.key==='ArrowLeft'?-10:10);}});d.addEventListener('close',()=>{v.pause();v.removeAttribute('src');v.load();document.body.style.overflow=overflow;if(document.fullscreenElement===d)document.exitFullscreen().catch(()=>{});prior?.focus();});})();
 </script>
 </body>
 </html>
