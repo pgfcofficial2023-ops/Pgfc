@@ -954,12 +954,12 @@
             135deg,
             #A5F3FC,
             #60A5FA,
-            #C69C2C
+            #2563EB
         );
 
         color: #050A12;
 
-        border-color: rgba(245,222,146,0.65);
+        border-color: rgba(125,211,252,0.65);
 
         box-shadow:
             0 8px 26px rgba(59,130,246,0.20);
@@ -970,7 +970,7 @@
 
         background: linear-gradient(
             135deg,
-            #FFF0BA,
+            #BAE6FD,
             #60A5FA
         );
 
@@ -3529,12 +3529,6 @@
             <!-- OFFICIAL TAGLINE -->
 
             <div class="hero-motto">
-
-                <div data-i18n="heroValues">
-
-                    एकजूट • सेवा • संरक्षण • समृद्धी
-
-                </div>
 
                 <div data-i18n="heroTagline">
 
@@ -16051,7 +16045,7 @@ function updateConnectionStatus() {
    ========================================= */
 
 function renderLoading(module) {
-    if (module === "gallery") galleryStatus(t("loading"));
+    if (module === "gallery") { galleryStatus(t("loading")); const f=byId("royalFeature"); if(f) f.hidden=true; }
 
     getContainers(module).forEach(node => {
 
@@ -16083,7 +16077,7 @@ function renderLoading(module) {
 }
 
 function renderError(module) {
-    if (module === "gallery") galleryStatus(t("error"));
+    if (module === "gallery") { galleryStatus(t("error") + " (" + (state.errors.get(module)||"unknown") + ")"); const f=byId("royalFeature"); if(f) f.hidden=true; }
 
     getContainers(module).forEach(node => {
 
@@ -16518,7 +16512,7 @@ function filterRecords(records,module) {
 
             if (
                 !isPublished(record) ||
-                !matchesLanguage(record)
+                (module !== "gallery" && !matchesLanguage(record))
             ) {
 
                 return false;
@@ -16579,7 +16573,7 @@ function filterRecords(records,module) {
 
 let galleryFilter = "all";
 function galleryURL(record) {
-    return safeURL(record.videoUrl || record.imageUrl || record.photoUrl || record.url);
+    return safeURL([record.videoUrl,record.imageUrl,record.photoUrl,record.url,record.mediaUrl].map(safeURL).find(Boolean) || "");
 }
 function galleryType(record) {
     const url = galleryURL(record);
@@ -16592,15 +16586,15 @@ function galleryStatus(message, photos = "—", videos = "—") {
     }
 }
 function renderGallery(records) {
-    const eligible = records.filter(r => isPublished(r) && matchesLanguage(r) && r.consent === true && galleryType(r)!=="unknown");
+    const eligible = records.filter(r => isPublished(r) && r.consent === true && galleryType(r)!=="unknown");
     const filtered = filterRecords(records,"gallery").filter(r => galleryType(r)!=="unknown").filter(r => galleryFilter === "all" || galleryType(r) === galleryFilter);
     const labels = {mr:["दिसणारे रेकॉर्ड", "मीडिया लिंक उपलब्ध नाही", "मीडिया उघडा"],en:["Showing records", "Media link unavailable", "Open media"],hi:["दिखाए गए रिकॉर्ड", "मीडिया लिंक उपलब्ध नहीं", "मीडिया खोलें"]}[currentLanguage()];
     galleryStatus(labels[0]+": "+filtered.length+" / "+eligible.length+" (max 100)", eligible.filter(r=>galleryType(r)==="photo").length, eligible.filter(r=>galleryType(r)==="video").length);
     const host = byId("publicGallery"); if (!host) return;
     const feature=byId("royalFeature"), featured=eligible.find(r=>galleryType(r)==="video")||eligible[0];
-    feature.hidden=!featured; if(featured){byId("royalFeatureTitle").textContent=localizedText(featured.title)||"PGFC"; const b=byId("royalFeatureOpen"); b.onclick=()=>{const target=[...host.querySelectorAll("[data-pgfc-video],img.pgfc-gallery-zoomable")].find(e=>(e.dataset.pgfcVideo||e.src)===galleryURL(featured));if(target)target.click();else {byId("galleryTabs").querySelector('[data-gallery-filter="all"]').click();byId("gallerySearch").value="";renderGallery(records);const next=[...host.querySelectorAll("[data-pgfc-video],img.pgfc-gallery-zoomable")].find(e=>(e.dataset.pgfcVideo||e.src)===galleryURL(featured));next?.click();}};}
+    if(feature) feature.hidden=!featured; if(feature && featured){byId("royalFeatureTitle").textContent=localizedText(featured.title)||"PGFC"; const b=byId("royalFeatureOpen"); b.onclick=()=>{const target=[...host.querySelectorAll("[data-pgfc-video],img.pgfc-gallery-zoomable")].find(e=>(e.dataset.pgfcVideo||e.src)===galleryURL(featured));if(target)target.click();else {byId("galleryTabs").querySelector('[data-gallery-filter="all"]').click();byId("gallerySearch").value="";renderGallery(records);const next=[...host.querySelectorAll("[data-pgfc-video],img.pgfc-gallery-zoomable")].find(e=>(e.dataset.pgfcVideo||e.src)===galleryURL(featured));next?.click();}};}
 
-    if (!filtered.length) { renderEmpty(host); return; }
+    if (!filtered.length) { renderEmpty(host); const info=createElement("p","",`Published: ${records.filter(isPublished).length} · Consent: ${records.filter(r=>isPublished(r)&&r.consent===true).length} · Valid media: ${eligible.length}`); host.append(info); return; }
     const grid = createElement("div","pgfc-live-grid");
     for (const record of filtered) {
         const url = galleryURL(record), type = galleryType(record);
@@ -22043,7 +22037,7 @@ if (document.readyState === "loading") {
 <!-- =========================================
      PGFC ROYAL LIQUID GLASS V4.0
      PART 8 - FINAL INTEGRATION
-     RELEASE: 5.0.0
+     RELEASE: 5.0.1
      ========================================= -->
 
 <style>
@@ -22313,7 +22307,7 @@ button, select {
 
     <span>PGFC Royal Liquid Glass</span>
 
-    <span> • V5.0.0 • </span>
+    <span> • V5.0.1 • </span>
 
     <span>Est. 2023</span>
 
@@ -22402,7 +22396,7 @@ const RELEASE = Object.freeze({
 
     name: "PGFC Royal Liquid Glass",
 
-    version: "5.0.0",
+    version: "5.0.1",
 
     production: false,
 
@@ -24253,7 +24247,7 @@ function initializeFinalRelease() {
 
     console.info(
 
-        "PGFC Royal Liquid Glass V5.0.0",
+        "PGFC Royal Liquid Glass V5.0.1",
 
         "Final integration initialized."
 
@@ -24358,7 +24352,7 @@ function render(){const lang=document.documentElement.lang;const labels={mr:'PGF
 new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 onSnapshot(query(collection(db,'public_settings'),where(documentId(),'==','pgfc_social_links'),where('published','==',true)),snap=>{values={};try{if(!snap.empty){const parsed=JSON.parse(snap.docs[0].data().body);if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))values=parsed;}}catch{}render();},()=>{values={};render();});
 
-const profileDefaults={contact:{phone:'+918799940028',alternate:'',whatsapp:'+918799940028',email:'pgfc.official.2023@gmail.com',address:''},branding:{logo:'',favicon:''}};
+const profileDefaults={contact:{phone:'+918799940028',alternate:'',whatsapp:'+918799940028',email:'pgfc.official.2023@gmail.com',address:''},branding:{logo:'https://pgfc-official.in/pgfc-logo.png',favicon:''}};
 function profileValue(key,v){v=String(v||'').trim();if(!v)return '';if(['phone','alternate','whatsapp'].includes(key)){v=v.replace(/[\s()-]/g,'');if(/^\d{10}$/.test(v))v='+91'+v;if(!/^\+[1-9]\d{7,14}$/.test(v))throw Error('Invalid phone: '+key);}else if(key==='email'){if(v.length>254||! /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(v))throw Error('Invalid email');}else if(key==='address'){if(v.length>500)throw Error('Address too long');}else{const u=new URL(v);if(v.length>2048||u.protocol!=='https:'||u.username||u.password)throw Error('HTTPS image URL required');}return v;}
 function profileParse(kind,body){const raw=JSON.parse(body);if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('Invalid settings');return Object.fromEntries(Object.keys(profileDefaults[kind]).map(k=>[k,profileValue(k,raw[k]??profileDefaults[kind][k])]));}
 function profileImage(host,url){if(!host)return;host.querySelector(':scope > .pgfc-custom-logo')?.remove();for(const child of host.children)if(child.dataset.pgfcLogoHidden==='1'){child.hidden=false;delete child.dataset.pgfcLogoHidden;}if(!url)return;const img=document.createElement('img');img.className='pgfc-custom-logo';img.alt='PGFC';img.referrerPolicy='no-referrer';img.onload=()=>{if(!img.isConnected)return;for(const child of host.children)if(child!==img&&!child.hidden){child.hidden=true;child.dataset.pgfcLogoHidden='1';}img.hidden=false;};img.onerror=()=>img.remove();img.hidden=true;host.append(img);img.src=url;}
@@ -24370,7 +24364,8 @@ function applyContact(){for(const a of document.querySelectorAll('a[href]')){let
  for(const panel of extraPanels){const lang=document.documentElement.lang;const labels=lang==='en'?['Alternate phone','Office address','WhatsApp']:lang==='hi'?['वैकल्पिक नंबर','कार्यालय का पता','WhatsApp']:['पर्यायी क्रमांक','कार्यालयाचा पत्ता','WhatsApp'];const signature=JSON.stringify([contact,lang]);if(panel.dataset.signature===signature)continue;panel.dataset.signature=signature;panel.replaceChildren();for(const [i,k] of ['alternate','address','whatsapp'].entries()){if(!contact[k])continue;const row=document.createElement('p');row.append(labels[i]+': ');if(k==='address')row.append(contact[k]);else{const a=document.createElement('a');a.href=k==='alternate'?'tel:'+contact[k]:'https://wa.me/'+contact[k].slice(1);a.textContent=contact[k];row.append(a);}panel.append(row);}panel.hidden=!panel.childElementCount;}}
 const extraPanels=[];for(const id of ['page-home','page-contact','pgfcV4Footer']){const host=document.getElementById(id);if(host){const panel=document.createElement('div');panel.className='pgfc-network';host.append(panel);extraPanels.push(panel);}}
 function applyBranding(){for(const host of document.querySelectorAll('.brand-logo,.hero-emblem,#pgfcFooterLogo'))profileImage(host,branding.logo);profileIcon(branding.favicon||branding.logo);}
-for(const kind of ['contact','branding'])onSnapshot(query(collection(db,'public_settings'),where(documentId(),'==','pgfc_'+kind+'_profile'),where('published','==',true)),snap=>{let v=profileDefaults[kind];try{if(!snap.empty)v=profileParse(kind,snap.docs[0].data().body);}catch{}if(kind==='contact'){contact=v;applyContact();}else{branding=v;applyBranding();}},()=>{});
+for(const kind of ['contact','branding'])onSnapshot(query(collection(db,'public_settings'),where(documentId(),'==','pgfc_'+kind+'_profile'),where('published','==',true)),snap=>{let v=profileDefaults[kind];try{if(!snap.empty)v=profileParse(kind,snap.docs[0].data().body);}catch{}if(kind==='contact'){contact=v;applyContact();}else{branding=v;applyBranding();}},error=>{console.warn('PGFC public profile',kind,error.code);if(kind==='branding')applyBranding();});
+applyBranding();
 new MutationObserver(applyContact).observe(document.body,{childList:true,subtree:true});new MutationObserver(applyContact).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});applyContact();
 
 </script>
@@ -24396,4 +24391,5 @@ function dist(){const [a,b]=points.values();return a&&b?Math.hypot(a.x-b.x,a.y-b
 function decorate(){for(const media of document.querySelectorAll('#publicGallery video[data-pgfc-video]')){const raw=media.dataset.pgfcVideo,u=new URL(raw),poster=new URLSearchParams(u.hash.slice(1)).get('pgfc-poster');const b=document.createElement('button');b.type='button';b.className='yt-thumb';b.dataset.pgfcVideo=raw;b.setAttribute('aria-label','Play video');const brand=document.createElement('span');brand.className='yt-brand';brand.textContent='PGFC';const play=document.createElement('span');play.className='yt-play';play.textContent='▶';const duration=document.createElement('span');duration.className='yt-duration';duration.textContent='--:--';media.replaceWith(b);media.removeAttribute('data-pgfc-video');media.removeAttribute('role');media.removeAttribute('tabindex');media.muted=true;media.preload='metadata';media.src=clean(raw);b.append(media);let img;if(poster){try{const pu=new URL(poster);if(pu.protocol==='https:'){img=document.createElement('img');img.src=pu.href;img.alt='';img.onerror=()=>img.remove();b.append(img)}}catch{}}b.append(brand,play,duration);media.addEventListener('loadedmetadata',()=>{duration.textContent=fmt(media.duration);if(media.duration>0)try{media.currentTime=Math.min(1,media.duration/2)}catch{}});b.addEventListener('mouseenter',()=>{if(matchMedia('(hover:hover)').matches){if(img)img.hidden=true;media.play().catch(()=>{})}});b.addEventListener('mouseleave',()=>{media.pause();if(img)img.hidden=false;try{media.currentTime=Math.min(1,media.duration/2)}catch{}})}}const host=document.getElementById('publicGallery');if(host){new MutationObserver(decorate).observe(host,{childList:true,subtree:true});decorate()}
 })();
 </script>
+<style id="pgfcV501Grid">#publicGallery .pgfc-live-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}#publicGallery .pgfc-live-card{min-width:0;padding:0;border-radius:8px;overflow:hidden}#publicGallery .pgfc-live-card>img,#publicGallery .yt-thumb{width:100%;aspect-ratio:1;object-fit:cover;border-radius:0}#publicGallery .pgfc-live-card>img{height:auto}#publicGallery .yt-thumb video,#publicGallery .yt-thumb img{height:100%!important;object-fit:cover!important} @media(min-width:800px){#publicGallery .pgfc-live-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}} .btn-gold{background:linear-gradient(135deg,#A5F3FC,#60A5FA,#2563EB);color:#050A12;border-color:#7DD3FC}.btn-gold:hover{background:linear-gradient(135deg,#BAE6FD,#60A5FA);color:#050A12}</style>
 </body></html>
