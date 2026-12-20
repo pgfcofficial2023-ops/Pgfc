@@ -22077,7 +22077,7 @@ if (document.readyState === "loading") {
 <!-- =========================================
      PGFC ROYAL LIQUID GLASS V4.0
      PART 8 - FINAL INTEGRATION
-     RELEASE: 4.0.1
+     RELEASE: 4.0.2
      ========================================= -->
 
 <style>
@@ -22347,7 +22347,7 @@ button, select {
 
     <span>PGFC Royal Liquid Glass</span>
 
-    <span> • V4.0.1 • </span>
+    <span> • V4.0.2 • </span>
 
     <span>Est. 2023</span>
 
@@ -22436,7 +22436,7 @@ const RELEASE = Object.freeze({
 
     name: "PGFC Royal Liquid Glass",
 
-    version: "4.0.1",
+    version: "4.0.2",
 
     production: false,
 
@@ -24287,7 +24287,7 @@ function initializeFinalRelease() {
 
     console.info(
 
-        "PGFC Royal Liquid Glass V4.0.1",
+        "PGFC Royal Liquid Glass V4.0.2",
 
         "Final integration initialized."
 
@@ -24352,6 +24352,46 @@ if (document.readyState === "complete") {
      ALL 8 PARTS COMPLETED
      END OF WEBSITE SOURCE
      ========================================= -->
+
+<style>.pgfc-network{margin:24px 0;padding:22px;border:1px solid var(--glass-border);border-radius:24px;background:var(--glass-background)}.pgfc-network h2{color:var(--accent);font-size:1.2rem}.pgfc-network-links{display:flex;flex-wrap:wrap;gap:10px}.pgfc-network-links a{padding:12px 16px;border:1px solid var(--glass-border);border-radius:16px;color:var(--text-primary);text-decoration:none}.pgfc-network-links a:hover{border-color:var(--accent)}</style>
+<script type="module">
+import {initializeApp,getApps} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
+import {getFirestore,collection,query,where,documentId,onSnapshot} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+const platforms={instagram:['Instagram',['instagram.com','www.instagram.com']],snapchat:['Snapchat',['snapchat.com','www.snapchat.com']],whatsapp:['WhatsApp Group',['chat.whatsapp.com']],youtube:['YouTube',['youtube.com','www.youtube.com']],facebook:['Facebook',['facebook.com','www.facebook.com','m.facebook.com']]};
+function valid(key,value){try{const u=new URL(value);return value.length<=2048 && u.protocol==='https:' && !u.username && !u.password && !u.port && platforms[key][1].includes(u.hostname) && u.pathname.length>1 && (key!=='whatsapp'||/^\/[A-Za-z0-9_-]+\/?$/.test(u.pathname));}catch{return false;}}
+const config={
+
+    apiKey:
+        "AIzaSyCn_Wf7KPEH7bthKRzNB6O5gpUn0WCKltY",
+
+    authDomain:
+        "pgfc-59768.firebaseapp.com",
+
+    projectId:
+        "pgfc-59768",
+
+    storageBucket:
+        "pgfc-59768.firebasestorage.app",
+
+    messagingSenderId:
+        "173459886106",
+
+    appId:
+        "1:173459886106:web:6d9a1e0adccafec22341a3",
+
+    measurementId:
+        "G-Z96SXW5YY2"
+
+};
+
+const app=getApps().find(a=>a.name==='PGFC-PUBLIC-V4')||initializeApp(config,'PGFC-PUBLIC-V4');
+const db=getFirestore(app), panels=[];
+for(const id of ['page-home','page-contact','pgfcV4Footer']){const host=document.getElementById(id);if(!host)continue;const panel=document.createElement('section');panel.className='pgfc-network';panel.hidden=true;const heading=document.createElement('h2'),links=document.createElement('div');links.className='pgfc-network-links';panel.append(heading,links);host.append(panel);panels.push({panel,heading,links});}
+let values={};
+function render(){const lang=document.documentElement.lang;const labels={mr:'PGFC सोबत जोडा',en:'Connect with PGFC',hi:'PGFC से जुड़ें'};for(const {panel,heading,links} of panels){heading.textContent=labels[lang]||labels.mr;links.replaceChildren();for(const key of Object.keys(platforms)){const value=values[key];if(typeof value!=='string'||!valid(key,value))continue;const a=document.createElement('a');a.href=value;a.target='_blank';a.rel='noopener noreferrer';a.textContent=platforms[key][0];links.append(a);}panel.hidden=!links.childElementCount;}}
+new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+onSnapshot(query(collection(db,'public_settings'),where(documentId(),'==','pgfc_social_links'),where('published','==',true)),snap=>{values={};try{if(!snap.empty){const parsed=JSON.parse(snap.docs[0].data().body);if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))values=parsed;}}catch{}render();},()=>{values={};render();});
+</script>
 
 </body>
 </html>
