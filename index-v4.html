@@ -9191,8 +9191,7 @@
 
         <div id="galleryRecordCount"
              class="public-record-count"
-             aria-live="polite"
-             data-i18n="publicRecordsPending">
+             aria-live="polite">
 
             प्रकाशित माहिती अद्याप लोड झालेली नाही.
 
@@ -16138,6 +16137,7 @@ function updateConnectionStatus() {
    ========================================= */
 
 function renderLoading(module) {
+    if (module === "gallery") galleryStatus(t("loading"));
 
     getContainers(module).forEach(node => {
 
@@ -16169,6 +16169,7 @@ function renderLoading(module) {
 }
 
 function renderError(module) {
+    if (module === "gallery") galleryStatus(t("error"));
 
     getContainers(module).forEach(node => {
 
@@ -16662,7 +16663,53 @@ function filterRecords(records,module) {
    15 - RENDER PUBLIC MODULE
    ========================================= */
 
+let galleryFilter = "all";
+function galleryURL(record) {
+    return safeURL(record.videoUrl || record.imageUrl || record.photoUrl || record.url);
+}
+function galleryType(record) {
+    const url = galleryURL(record);
+    if (record.type === "video" || record.videoUrl || (url && /\.(mp4|webm|ogv|ogg|mov)$/i.test(new URL(url).pathname))) return "video";
+    return url ? "photo" : "unknown";
+}
+function galleryStatus(message, photos = "—", videos = "—") {
+    for (const [id,value] of [["galleryRecordCount",message],["galleryPhotoCount",photos],["galleryVideoCount",videos]]) {
+        const node = byId(id); if (node) node.textContent = String(value);
+    }
+}
+function renderGallery(records) {
+    const eligible = records.filter(r => isPublished(r) && matchesLanguage(r) && r.consent === true);
+    const filtered = filterRecords(records,"gallery").filter(r => galleryFilter === "all" || galleryType(r) === galleryFilter);
+    const labels = {mr:["दिसणारे रेकॉर्ड", "मीडिया लिंक उपलब्ध नाही", "मीडिया उघडा"],en:["Showing records", "Media link unavailable", "Open media"],hi:["दिखाए गए रिकॉर्ड", "मीडिया लिंक उपलब्ध नहीं", "मीडिया खोलें"]}[currentLanguage()];
+    galleryStatus(labels[0]+": "+filtered.length+" / "+eligible.length+" (max 100)", eligible.filter(r=>galleryType(r)==="photo").length, eligible.filter(r=>galleryType(r)==="video").length);
+    const host = byId("publicGallery"); if (!host) return;
+    if (!filtered.length) { renderEmpty(host); return; }
+    const grid = createElement("div","pgfc-live-grid");
+    for (const record of filtered) {
+        const url = galleryURL(record), type = galleryType(record);
+        const card = buildCard({...record,imageUrl:"",photoUrl:"",url:"",videoUrl:""},"gallery");
+        if (url) {
+            const media = createElement(type === "video" ? "video" : "img");
+            if (type === "video") { media.controls = true; media.preload = "metadata"; media.playsInline = true; }
+            else { media.alt = localizedText(record.title) || "PGFC"; media.loading = "lazy"; media.decoding = "async"; }
+            media.referrerPolicy = "no-referrer";
+            media.addEventListener("error",()=>{media.replaceWith(createElement("p","",labels[1]));},{once:true});
+            media.src = url; card.prepend(media);
+            const link = createElement("a","pgfc-live-link",labels[2]); link.href=url; link.target="_blank"; link.rel="noopener noreferrer"; card.append(link);
+        } else card.prepend(createElement("p","",labels[1]));
+        grid.append(card);
+    }
+    host.replaceChildren(grid);
+}
+document.addEventListener("pgfc:gallery-filter",event=>{
+    const value = event.detail?.filter;
+    if (!["all","photo","video"].includes(value)) return;
+    galleryFilter = value;
+    if (state.records.gallery && !state.errors.has("gallery")) renderData("gallery");
+});
+
 function renderModule(module,records) {
+    if (module === "gallery") { renderGallery(records || []); return; }
 
     const filtered =
         filterRecords(
@@ -22077,7 +22124,7 @@ if (document.readyState === "loading") {
 <!-- =========================================
      PGFC ROYAL LIQUID GLASS V4.0
      PART 8 - FINAL INTEGRATION
-     RELEASE: 4.0.3
+     RELEASE: 4.0.4
      ========================================= -->
 
 <style>
@@ -22347,7 +22394,7 @@ button, select {
 
     <span>PGFC Royal Liquid Glass</span>
 
-    <span> • V4.0.3 • </span>
+    <span> • V4.0.4 • </span>
 
     <span>Est. 2023</span>
 
@@ -22436,7 +22483,7 @@ const RELEASE = Object.freeze({
 
     name: "PGFC Royal Liquid Glass",
 
-    version: "4.0.3",
+    version: "4.0.4",
 
     production: false,
 
@@ -24287,7 +24334,7 @@ function initializeFinalRelease() {
 
     console.info(
 
-        "PGFC Royal Liquid Glass V4.0.3",
+        "PGFC Royal Liquid Glass V4.0.4",
 
         "Final integration initialized."
 
