@@ -10,7 +10,7 @@ content="width=device-width, initial-scale=1">
 
 <meta name="theme-color" content="#0B1930">
 
-<title>PGFC Royal Liquid Glass V3.0</title>
+<title>PGFC Royal Liquid Glass V3.0.2</title>
 
 <style>
 
@@ -645,7 +645,13 @@ footer {
 
   <main>
 
-    <h1 id="heading"></h1>
+    <section id="pgfcModuleFinder" class="panel" aria-label="Find admin module">
+<label for="pgfcModuleSearch">Search admin modules</label>
+<input id="pgfcModuleSearch" type="search" placeholder="Search: Social Media, Members, Events…" autocomplete="off" style="width:100%;font-size:16px">
+<div id="pgfcModuleResults" aria-live="polite" style="margin-top:8px"></div>
+<button id="pgfcSocialShortcut" type="button" class="gold">↗ Social Media Management</button>
+</section>
+<h1 id="heading"></h1>
 
     <div id="view"></div>
 
@@ -671,7 +677,7 @@ footer {
 
   <br>
 
-  Royal Liquid Glass V3.0
+  Royal Liquid Glass V3.0.2
 
   <br><br>
 
@@ -1138,6 +1144,8 @@ onAuthStateChanged(auth, async user => {
   );
 
   $("view").replaceChildren();
+  $("pgfcModuleSearch").value = "";
+  $("pgfcModuleResults").replaceChildren();
 
   $("login").hidden = false;
 
@@ -1354,6 +1362,8 @@ const menu = {
 
   dashboard: "Dashboard",
 
+  socialMedia: "Social Media Management",
+
   members: "Members",
 
   leadership: "Leadership",
@@ -1374,7 +1384,6 @@ const menu = {
 
   security: "Security & Activity",
 
-  socialMedia: "Social Media Management",
   settings: "Settings"
 
 };
@@ -1464,6 +1473,21 @@ for (const [key, title] of Object.entries(menu)) {
 // =====================================
 // OPEN ADMIN MODULE
 // =====================================
+const moduleSearch = $("pgfcModuleSearch");
+const moduleResults = $("pgfcModuleResults");
+const moduleAliases = {socialMedia:"instagram snapchat whatsapp youtube facebook social links",members:"member people",content:"website publish",security:"activity logs"};
+function findModules(){
+  moduleResults.replaceChildren();
+  const q=moduleSearch.value.trim().toLowerCase();
+  if(!q || !authorized) return;
+  const matches=Object.entries(menu).filter(([key,title])=>(title+" "+key+" "+(moduleAliases[key]||"")).toLowerCase().includes(q));
+  for(const [key,title] of matches) btn(moduleResults,title,()=>{moduleSearch.value="";moduleResults.replaceChildren();return openModule(key);});
+  if(!matches.length) el("p","No matching modules.",moduleResults);
+}
+moduleSearch.addEventListener("input",findModules);
+moduleSearch.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();moduleResults.querySelector("button")?.click();}});
+$("pgfcSocialShortcut").onclick=()=>{Promise.resolve().then(()=>openModule("socialMedia")).catch(fail);};
+
 
 async function openModule(key) {
 
@@ -1777,6 +1801,8 @@ async function renderDashboard(
 
   const quickActions = [
 
+    ["Social Media Management", "socialMedia"],
+
     ["+ Add Member", "members"],
 
     ["+ Create Event", "events"],
@@ -1886,7 +1912,7 @@ async function renderDashboard(
 
     "p",
 
-    "Portal: PGFC Royal Liquid Glass V3.0",
+    "Portal: PGFC Royal Liquid Glass V3.0.2",
 
     system
 
