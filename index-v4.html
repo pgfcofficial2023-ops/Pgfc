@@ -16687,7 +16687,7 @@ function renderGallery(records) {
     const grid = createElement("div","pgfc-live-grid");
     for (const record of filtered) {
         const url = galleryURL(record), type = galleryType(record);
-        const card = buildCard({...record,imageUrl:"",photoUrl:"",url:"",videoUrl:""},"gallery");
+        const card = buildCard({...record,imageUrl:"",photoUrl:"",url:"",videoUrl:"",documentUrl:"",link:""},"gallery");
         if (url) {
             const media = createElement(type === "video" ? "video" : "img");
             if (type === "video") { media.controls = true; media.preload = "metadata"; media.playsInline = true; }
@@ -16695,7 +16695,9 @@ function renderGallery(records) {
             media.referrerPolicy = "no-referrer";
             media.addEventListener("error",()=>{media.replaceWith(createElement("p","",labels[1]));},{once:true});
             media.src = url; card.prepend(media);
-            const link = createElement("a","pgfc-live-link",labels[2]); link.href=url; link.target="_blank"; link.rel="noopener noreferrer"; card.append(link);
+            if (type === "photo") {
+                const button = createElement("button","pgfc-live-link",labels[2]); button.type="button"; button.dataset.pgfcOpenPhoto="true"; card.append(button);
+            } else { const button = createElement("button","pgfc-live-link",labels[2]); button.type="button"; button.addEventListener("click",()=>{media.scrollIntoView({block:"center"}); media.play().catch(()=>{});}); card.append(button); }
         } else card.prepend(createElement("p","",labels[1]));
         grid.append(card);
     }
@@ -22124,7 +22126,7 @@ if (document.readyState === "loading") {
 <!-- =========================================
      PGFC ROYAL LIQUID GLASS V4.0
      PART 8 - FINAL INTEGRATION
-     RELEASE: 4.0.6
+     RELEASE: 4.0.9
      ========================================= -->
 
 <style>
@@ -22394,7 +22396,7 @@ button, select {
 
     <span>PGFC Royal Liquid Glass</span>
 
-    <span> • V4.0.6 • </span>
+    <span> • V4.0.9 • </span>
 
     <span>Est. 2023</span>
 
@@ -22483,7 +22485,7 @@ const RELEASE = Object.freeze({
 
     name: "PGFC Royal Liquid Glass",
 
-    version: "4.0.6",
+    version: "4.0.9",
 
     production: false,
 
@@ -24334,7 +24336,7 @@ function initializeFinalRelease() {
 
     console.info(
 
-        "PGFC Royal Liquid Glass V4.0.6",
+        "PGFC Royal Liquid Glass V4.0.9",
 
         "Final integration initialized."
 
@@ -24458,15 +24460,15 @@ new MutationObserver(applyContact).observe(document.body,{childList:true,subtree
 <style>.pgfc-custom-logo{width:100%;height:100%;object-fit:contain;border-radius:inherit} #pgfcFooterLogo .pgfc-custom-logo{width:90px;height:90px;margin-bottom:12px}</style>
 <style>
 #page-gallery .org-page-hero{padding:24px;min-height:0;margin-bottom:18px} #page-gallery .org-page-hero h1{font-size:clamp(1.7rem,4vw,2.8rem);margin-bottom:8px} #page-gallery .org-page-hero p{margin-bottom:0} #page-gallery .section{padding-block:12px} #page-gallery .stat-card{padding:12px;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap} #page-gallery .stat-icon{margin:0;width:36px;height:36px} #page-gallery .stat-number{font-size:1.7rem} #page-gallery .public-toolbar{padding:14px} #publicGallery{display:block} #publicGallery .pgfc-live-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px} #publicGallery .pgfc-live-card{padding:12px;border-radius:18px} #publicGallery .pgfc-live-card img,#publicGallery .pgfc-live-card video{width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;background:#080f1b;border-radius:12px} #publicGallery .pgfc-live-card:hover{transform:none} .pgfc-gallery-zoomable{cursor:zoom-in} @media(max-width:900px){#publicGallery .pgfc-live-grid{grid-template-columns:repeat(2,minmax(0,1fr))}} @media(max-width:520px){#publicGallery .pgfc-live-grid{grid-template-columns:1fr}}
-#pgfcPhotoViewer{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding: max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));background:#080d16;color:white;overflow:hidden} #pgfcPhotoViewer[open]{display:flex;flex-direction:column;gap:10px} #pgfcPhotoViewer::backdrop{background:#080d16} #pgfcPhotoViewer header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap} #pgfcPhotoViewer button{background:#1e293b;color:white;border:1px solid #64748b;border-radius:12px;min-height:44px;min-width:44px;padding:8px 12px} #pgfcPhotoViewer .pv-stage{flex:1;min-height:0;overflow:hidden;position:relative;min-width:0;touch-action:none;cursor:grab} #pgfcPhotoViewer img{position:absolute;left:50%;top:50%;width:auto;height:auto;max-width:none;max-height:none;object-fit:contain;transform-origin:center;user-select:none;pointer-events:none} #pgfcPhotoViewer .pv-tools{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap} #pgfcPhotoViewer .pv-title{overflow-wrap:anywhere;flex:1} </style>
-<dialog id="pgfcPhotoViewer" aria-label="Photo viewer"><header><strong class="pv-title"></strong><button type="button" data-pv="close" aria-label="Close">✕</button></header><div class="pv-stage"><img alt=""></div><div class="pv-tools"><button type="button" data-pv="out" aria-label="Zoom out">−</button><output>100%</output><button type="button" data-pv="in" aria-label="Zoom in">+</button><button type="button" data-pv="reset">Fit</button></div></dialog>
+#pgfcPhotoViewer{box-sizing:border-box;position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding: max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));background:#080d16;color:white;overflow:hidden} #pgfcPhotoViewer[open]{display:flex;flex-direction:column;gap:10px} #pgfcPhotoViewer::backdrop{background:#080d16} #pgfcPhotoViewer header{position:static;flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap} #pgfcPhotoViewer button{background:#1e293b;color:white;border:1px solid #64748b;border-radius:12px;min-height:44px;min-width:44px;padding:8px 12px} #pgfcPhotoViewer .pv-stage{flex:1;min-height:0;overflow:hidden;position:relative;min-width:0;touch-action:none;cursor:grab;user-select:none} #pgfcPhotoViewer .pv-stage:active{cursor:grabbing} #pgfcPhotoViewer img{position:absolute;left:50%;top:50%;width:auto;height:auto;max-width:none;max-height:none;object-fit:contain;transform-origin:center;user-select:none;pointer-events:none} #pgfcPhotoViewer .pv-tools{position:relative;z-index:2;flex:none;display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap} #pgfcPhotoViewer .pv-title{overflow-wrap:anywhere;flex:1} </style>
+<dialog id="pgfcPhotoViewer" aria-label="Photo viewer"><header><strong class="pv-title"></strong><button type="button" data-pv="close" aria-label="Close">✕</button></header><div class="pv-stage"><img alt=""></div><div class="pv-tools"><button type="button" data-pv="out" aria-label="Zoom out">-</button><output>100%</output><button type="button" data-pv="in" aria-label="Zoom in">+</button><button type="button" data-pv="reset">Fit</button></div></dialog>
 <script>
 (()=>{const d=document.getElementById('pgfcPhotoViewer'),stage=d.querySelector('.pv-stage'),img=d.querySelector('img'),out=d.querySelector('output');let z=1,x=0,y=0,prior=null,overflow='',points=new Map(),distance=0;
-function draw(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h||!img.naturalWidth||!img.naturalHeight)return;const ratio=Math.min(w/img.naturalWidth,h/img.naturalHeight);img.style.width=(img.naturalWidth*ratio)+"px";img.style.height=(img.naturalHeight*ratio)+"px";const mx=Math.max(0,((img.naturalWidth||w)*ratio*z-w)/2),my=Math.max(0,((img.naturalHeight||h)*ratio*z-h)/2);x=Math.max(-mx,Math.min(mx,x));y=Math.max(-my,Math.min(my,y));img.style.transform=`translate(-50%,-50%) translate(${x}px,${y}px) scale(${z})`;out.textContent=Math.round(z*100)+'%';}
+function draw(){out.textContent=Math.round(z*100)+'%';const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h||!img.naturalWidth||!img.naturalHeight)return;const ratio=Math.min(w/img.naturalWidth,h/img.naturalHeight);img.style.width=(img.naturalWidth*ratio)+"px";img.style.height=(img.naturalHeight*ratio)+"px";const mx=Math.max(w/2, (img.naturalWidth*ratio*z-w)/2),my=Math.max(h/2, (img.naturalHeight*ratio*z-h)/2);x=Math.max(-mx,Math.min(mx,x));y=Math.max(-my,Math.min(my,y));img.style.transform=`translate(-50%,-50%) translate(${x}px,${y}px) scale(${z})`;out.textContent=Math.round(z*100)+'%';}
 function zoom(v){z=Math.max(.25,Math.min(5,v));draw();} function reset(){z=1;x=y=0;draw();} function open(el){if(d.open)return;prior=el;img.src=el.currentSrc||el.src;img.alt=el.alt;d.querySelector('.pv-title').textContent=el.alt;const l=document.documentElement.lang;d.querySelector('[data-pv=reset]').textContent=l==='mr'?'पूर्ण फोटो':l==='hi'?'पूरा फोटो':'Fit';overflow=document.body.style.overflow;d.showModal();document.body.style.overflow='hidden';reset();requestAnimationFrame(draw);} img.addEventListener('load',draw);
-document.addEventListener('click',e=>{const el=e.target.closest('#publicGallery img.pgfc-gallery-zoomable');if(el)open(el);});document.addEventListener('keydown',e=>{const el=e.target.closest?.('#publicGallery img.pgfc-gallery-zoomable');if(el&&['Enter',' '].includes(e.key)){e.preventDefault();open(el);}if(d.open&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();x+=e.key==='ArrowLeft'?60:e.key==='ArrowRight'?-60:0;y+=e.key==='ArrowUp'?60:e.key==='ArrowDown'?-60:0;draw();}if(d.open&&['+','=','-','0'].includes(e.key)){e.preventDefault();if(e.key==='0')reset();else zoom(z+(e.key==='-'?-.25:.25));}});
-d.addEventListener('click',e=>{const a=e.target.closest('[data-pv]')?.dataset.pv;if(a==='close')d.close();if(a==='in')zoom(z+.25);if(a==='out')zoom(z-.25);if(a==='reset')reset();});d.addEventListener('close',()=>{document.body.style.overflow=overflow;points.clear();distance=0;img.removeAttribute('src');prior?.focus();});stage.addEventListener('wheel',e=>{e.preventDefault();zoom(z+(e.deltaY<0?.25:-.25));},{passive:false});stage.addEventListener('dblclick',()=>z!==1?reset():zoom(2));
-function dist(){const [a,b]=points.values();return a&&b?Math.hypot(a.x-b.x,a.y-b.y):0;} stage.addEventListener('pointerdown',e=>{stage.setPointerCapture(e.pointerId);points.set(e.pointerId,{x:e.clientX,y:e.clientY});distance=dist();});stage.addEventListener('pointermove',e=>{const old=points.get(e.pointerId);if(!old)return;points.set(e.pointerId,{x:e.clientX,y:e.clientY});if(points.size===2){const n=dist();if(distance>0)zoom(z*n/distance);distance=n;}else if(points.size===1&&z>1){x+=e.clientX-old.x;y+=e.clientY-old.y;draw();}});for(const event of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(event,e=>{points.delete(e.pointerId);distance=dist();});window.addEventListener('resize',()=>{if(d.open)draw();});if(window.ResizeObserver)new ResizeObserver(()=>{if(d.open)draw();}).observe(stage);})();
+document.addEventListener('click',e=>{const target=e.target.closest?.('#publicGallery img.pgfc-gallery-zoomable, #publicGallery [data-pgfc-open-photo], #publicGallery .pgfc-live-card a');if(!target)return;const el=target.matches('img')?target:target.closest('.pgfc-live-card')?.querySelector('img.pgfc-gallery-zoomable');if(!el)return;e.preventDefault();e.stopImmediatePropagation();open(el);},true);document.addEventListener('keydown',e=>{const el=e.target.closest?.('#publicGallery img.pgfc-gallery-zoomable');if(el&&['Enter',' '].includes(e.key)){e.preventDefault();open(el);}if(d.open&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();x+=e.key==='ArrowLeft'?60:e.key==='ArrowRight'?-60:0;y+=e.key==='ArrowUp'?60:e.key==='ArrowDown'?-60:0;draw();}if(d.open&&['+','=','-','0'].includes(e.key)){e.preventDefault();if(e.key==='0')reset();else zoom(z+(e.key==='-'?-.25:.25));}});
+for(const b of d.querySelectorAll('[data-pv]'))b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const a=b.dataset.pv;if(a==='close')d.close();if(a==='in')zoom(z+.25);if(a==='out')zoom(z-.25);if(a==='reset')reset();});d.addEventListener('close',()=>{document.body.style.overflow=overflow;points.clear();distance=0;img.removeAttribute('src');prior?.focus();});stage.addEventListener('wheel',e=>{e.preventDefault();zoom(z+(e.deltaY<0?.25:-.25));},{passive:false});stage.addEventListener('dblclick',()=>z!==1?reset():zoom(2));
+function dist(){const [a,b]=points.values();return a&&b?Math.hypot(a.x-b.x,a.y-b.y):0;} stage.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();stage.setPointerCapture(e.pointerId);points.set(e.pointerId,{x:e.clientX,y:e.clientY});distance=dist();});stage.addEventListener('pointermove',e=>{const old=points.get(e.pointerId);if(!old)return;points.set(e.pointerId,{x:e.clientX,y:e.clientY});if(points.size===2){const n=dist();if(distance>0)zoom(z*n/distance);distance=n;}else if(points.size===1){x+=e.clientX-old.x;y+=e.clientY-old.y;draw();}});for(const event of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(event,e=>{points.delete(e.pointerId);distance=dist();});window.addEventListener('resize',()=>{if(d.open)draw();});if(window.ResizeObserver)new ResizeObserver(()=>{if(d.open)draw();}).observe(stage);})();
 </script>
 </body>
 </html>
