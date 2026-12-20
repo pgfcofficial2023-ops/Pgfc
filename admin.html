@@ -10,7 +10,7 @@ content="width=device-width, initial-scale=1">
 
 <meta name="theme-color" content="#0B1930">
 
-<title>PGFC Royal Liquid Glass V3.0.5</title>
+<title>PGFC Royal Liquid Glass V3.0.6</title>
 
 <style>
 
@@ -414,7 +414,7 @@ footer {
 }
 
 
-/* V3.0.5 sidebar */
+/* V3.0.6 sidebar */
 .layout{grid-template-columns: minmax(245px,280px) minmax(0,1fr)}
 #nav{padding:16px;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
 #nav button{white-space:normal;overflow-wrap:anywhere;padding:12px;min-height:44px}
@@ -435,6 +435,8 @@ footer {
 @media(prefers-reduced-motion:reduce){#nav{transition:none!important}}
 
  .pgfc-custom-logo{width:100%;height:100%;max-width:76px;max-height:76px;object-fit:contain} #pgfcAdminBrand .pgfc-custom-logo,#pgfcNavBrand .pgfc-custom-logo{width:42px;height:42px} #nav button[data-key]{display:block;width:100%;text-align:left}
+
+input[type=file]{width:100%;max-width:100%;min-width:0;box-sizing:border-box;} .pgfc-media-picker{min-width:0;max-width:100%;margin:8px 0 16px;overflow-wrap:anywhere;} .pgfc-media-picker button{margin:4px;max-width:100%;white-space:normal;} .pgfc-media-choice{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0;} .pgfc-media-choice img{width:64px;height:64px;object-fit:contain;} .pgfc-media-choice span{min-width:0;overflow-wrap:anywhere;}
 </style>
 
 </head>
@@ -694,7 +696,7 @@ footer {
 
   <br>
 
-  Royal Liquid Glass V3.0.5
+  Royal Liquid Glass V3.0.6
 
   <br><br>
 
@@ -1937,7 +1939,7 @@ async function renderDashboard(
 
     "p",
 
-    "Portal: PGFC Royal Liquid Glass V3.0.5",
+    "Portal: PGFC Royal Liquid Glass V3.0.6",
 
     system
 
@@ -2352,7 +2354,7 @@ async function renderManagement(
 
       "small",
 
-      "Add media using HTTPS URLs. Direct file upload is not enabled.",
+      "Add media using HTTPS URLs or the integrated media picker.",
 
       info
 
@@ -2626,6 +2628,7 @@ async function renderManagement(
     }
 
     inputs[field] = input;
+    if (key === "gallery" && field === "url") pgfcMediaPicker(form,input,"Gallery",currentVersion,true);
 
   }
 
@@ -4451,7 +4454,7 @@ function pgfcValidatePublic(data, key) {
 
   if (
 
-    ["gallery", "leadership"].includes(key) &&
+    (data.imageUrl || ["gallery", "leadership"].includes(key)) &&
 
     data.consent !== true
 
@@ -4865,6 +4868,8 @@ async function pgfcOpenPublisher(
   );
 
   imageInput.maxLength = 2048;
+  const mediaFolder = {leadership:"Leadership",departments:"Departments",events:"Events",gallery:"Gallery",news:"News",content:"Documents"}[key];
+  if(mediaFolder) pgfcMediaPicker(form,imageInput,mediaFolder,currentVersion);
 
 
 // ==========================================
@@ -4909,7 +4914,7 @@ async function pgfcOpenPublisher(
 
   consentLabel.hidden =
 
-    !["gallery", "leadership"].includes(key);
+    false;
 
 
 // ==========================================
@@ -4986,7 +4991,7 @@ async function pgfcOpenPublisher(
 
     }
 
-    if (["gallery", "leadership"].includes(key)) {
+    if (data.imageUrl || ["gallery", "leadership"].includes(key)) {
 
       data.consent = consentInput.checked;
 
@@ -5921,7 +5926,7 @@ async function renderProfile(view,ver,key){
  for(const k of Object.keys(profileDefaults[kind])){const row=el('label',labels[k],form);const input=el('input',undefined,row);input.type=['phone','alternate','whatsapp'].includes(k)?'tel':k==='email'?'email':kind==='branding'?'url':'text';input.maxLength=kind==='branding'?2048:500;input.disabled=true;inputs[k]=input;}
  const preview=el('div',undefined,form);if(kind==='branding'){btn(form,'Preview Logo',()=>{profileImage(preview,profileValue('logo',inputs.logo.value));});}
  const label=el('label',undefined,form),approval=el('input',undefined,label);approval.type='checkbox';approval.style.cssText='display:inline-block;width:auto';label.append(' Approve for public publication');const save=el('button','Save & Publish',form);save.type='submit';save.className='gold';save.disabled=true;const reset=btn(form,'Restore Defaults',()=>{for(const k in inputs)inputs[k].value=profileDefaults[kind][k];});reset.disabled=true;const msg=el('p','Loading…',form);
- try{const snap=await getDoc(ref);if(!active())return;const values=snap.exists()?profileParse(kind,snap.data().body):profileDefaults[kind];for(const k in inputs){inputs[k].value=values[k];inputs[k].disabled=false;}save.disabled=reset.disabled=false;msg.textContent='Ready';}catch(e){msg.textContent=e.message;return;}
+ try{const snap=await getDoc(ref);if(!active())return;const values=snap.exists()?profileParse(kind,snap.data().body):profileDefaults[kind];for(const k in inputs){inputs[k].value=values[k];inputs[k].disabled=false;}save.disabled=reset.disabled=false;msg.textContent='Ready';if(kind==='branding')for(const k of ['logo','favicon'])pgfcMediaPicker(inputs[k].parentElement,inputs[k],'Branding',ver);}catch(e){msg.textContent=e.message;return;}
  form.onsubmit=async e=>{e.preventDefault();if(!active()||save.disabled)return;save.disabled=true;try{if(!approval.checked)throw Error('Confirm public publication');const values=Object.fromEntries(Object.entries(inputs).map(([k,input])=>[k,profileValue(k,input.value)]));const batch=writeBatch(db);batch.set(ref,{title:'PGFC '+kind+' profile',body:JSON.stringify(values),published:true,publishedAt:serverTimestamp()});batch.set(doc(collection(db,'activity')),{actor:uid,module:'settings',action:'Published '+kind+' profile',target:id,createdAt:serverTimestamp()});await batch.commit();if(active()){msg.textContent='Published successfully';approval.checked=false;}}catch(e){if(active())msg.textContent=e.message;}finally{if(active())save.disabled=false;}};
 }
 onSnapshot(query(collection(db,'public_settings'),where(documentId(),'==','pgfc_branding_profile'),where('published','==',true)),snap=>{let v=profileDefaults.branding;try{if(!snap.empty)v=profileParse('branding',snap.docs[0].data().body);}catch{}for(const host of document.querySelectorAll('.login .logo,#pgfcAdminBrand,#pgfcNavBrand'))profileImage(host,v.logo);profileIcon(v.favicon||v.logo);},()=>{});
@@ -5951,6 +5956,28 @@ async function renderMediaManager(view, ver) {
  const upload=btn(controls,'Upload File',()=>run(async()=>{const selected=file.files[0];if(!selected||!consent.checked)throw Error('Choose a file and confirm public permission.');const limits={'image/jpeg':10,'image/png':10,'image/webp':10,'video/mp4':25,'application/pdf':10};if(!limits[selected.type]||selected.size>limits[selected.type]*1024*1024)throw Error('Unsupported file type or size.');const body=new FormData();body.set('file',selected);body.set('folder',folder.value);body.set('consent','true');const result=await call('/upload',{method:'POST',body});if(!active())return;file.value='';consent.checked=false;list.replaceChildren();show(result.file);next=null;message.textContent='Upload successful. Copy the public URL or refresh the library.';}));upload.className='gold';
  const more=btn(panel,'Load More',()=>run(()=>load(next)));more.disabled=true;
  folder.onchange=()=>{list.replaceChildren();next=null;more.disabled=true;message.textContent='Folder selected. Refresh library.';};
+}
+
+
+function pgfcMediaPicker(parent,target,folder,ver,allTypes=false){
+ const uid=requireAdmin(), active=()=>authorized&&version===ver&&auth.currentUser?.uid===uid&&target.isConnected;
+ const box=el('div',undefined,parent);box.className='pgfc-media-picker';
+ const toggle=btn(box,'Upload / Select from Media Library',()=>{area.hidden=!area.hidden;});
+ const area=el('div',undefined,box);area.hidden=true;
+ el('p','Public files only. Selection fills the URL; save or publish separately.',area);
+ const file=el('input',undefined,area);file.type='file';file.accept='image/jpeg,image/png,image/webp'+(allTypes?',video/mp4,application/pdf':'');file.setAttribute('aria-label','Choose public file');
+ const label=el('label',undefined,area), consent=el('input',undefined,label);consent.type='checkbox';consent.style.cssText='width:auto;display:inline-block';label.append(' I have permission to upload publicly.');
+ const msg=el('p','Folder: '+folder,area);msg.setAttribute('role','status');
+ const preview=el('img',undefined,area);preview.alt='Selected image';preview.hidden=true;preview.style.cssText='max-width:100%;max-height:150px;object-fit:contain';
+ const list=el('div',undefined,area);let next=null,busy=false;
+ const allowed=allTypes?/\.(jpg|jpeg|png|webp|mp4|pdf)$/i:/\.(jpg|jpeg|png|webp)$/i;
+ function safe(value){try{const u=new URL(value);return u.protocol==='https:'&&u.hostname==='ik.imagekit.io'&&!u.username&&!u.password&&allowed.test(u.pathname)?u.href:null;}catch{return null;}}
+ function select(value){if(!active()||target.disabled)throw Error('Form unavailable');const url=safe(value);if(!url)throw Error('Unsupported media URL');target.value=url;target.dispatchEvent(new Event('input',{bubbles:true}));target.dispatchEvent(new Event('change',{bubbles:true}));preview.hidden=!/\.(jpg|jpeg|png|webp)$/i.test(new URL(url).pathname);if(!preview.hidden)preview.src=url;msg.textContent='URL selected. Save or publish the record separately.';}
+ async function call(path,options={}){requireAdmin();if(!active())throw Error('Session changed');const token=await auth.currentUser.getIdToken();if(!active())throw Error('Session changed');const r=await fetch('https://pgfc-media-api.pgfc-official-2023.workers.dev'+path,{...options,headers:{Authorization:'Bearer '+token}});const d=await r.json();if(!r.ok||!d.success)throw Error((d.error||'Request failed')+' [HTTP '+r.status+']');return d;}
+ async function run(fn){if(busy||!active())return;busy=true;msg.textContent='Working…';try{await fn();}catch(e){if(active())msg.textContent=e.message;}finally{busy=false;}}
+ btn(area,'Upload File',()=>run(async()=>{const f=file.files[0];if(!f||!consent.checked)throw Error('Choose file and confirm public permission');const limits={'image/jpeg':10,'image/png':10,'image/webp':10,...(allTypes?{'video/mp4':25,'application/pdf':10}:{})};if(!limits[f.type]||f.size>limits[f.type]*1048576)throw Error('Unsupported file type or size');const body=new FormData();body.set('file',f);body.set('folder',folder);body.set('consent','true');const d=await call('/upload',{method:'POST',body});if(!active())return;select(d.file.url);file.value='';consent.checked=false;}));
+ async function load(skip){const d=await call('/files?folder='+encodeURIComponent(folder)+'&skip='+skip);if(!active())return;if(!skip)list.replaceChildren();for(const item of d.files){const url=safe(item.url);if(!url)continue;const row=el('div',undefined,list);row.className='pgfc-media-choice';if(/\.(jpg|jpeg|png|webp)$/i.test(new URL(url).pathname)){const img=el('img',undefined,row);img.src=url;img.alt='Media preview';img.loading='lazy';}el('span',item.name||'Media',row);btn(row,'Select',()=>{try{select(url);}catch(e){msg.textContent=e.message;}});}next=d.nextSkip;more.disabled=next===null;msg.textContent=list.children.length?'Select a file.':'No compatible files on this page.';}
+ btn(area,'Load Media Library',()=>run(()=>load(0)));const more=btn(area,'Load More',()=>run(()=>load(next)));more.disabled=true;
 }
 
 </script>
