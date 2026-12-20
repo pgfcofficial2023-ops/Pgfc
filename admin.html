@@ -10,7 +10,7 @@ content="width=device-width, initial-scale=1">
 
 <meta name="theme-color" content="#0B1930">
 
-<title>PGFC Royal Liquid Glass V4.0.1</title>
+<title>PGFC Royal Liquid Glass V4.1.0</title>
 
 <style>
 
@@ -414,7 +414,7 @@ footer {
 }
 
 
-/* V4.0.1 sidebar */
+/* V4.1.0 sidebar */
 .layout{grid-template-columns: minmax(245px,280px) minmax(0,1fr)}
 #nav{padding:16px;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
 #nav button{white-space:normal;overflow-wrap:anywhere;padding:12px;min-height:44px}
@@ -696,7 +696,7 @@ input[type=file]{width:100%;max-width:100%;min-width:0;box-sizing:border-box;} .
 
   <br>
 
-  Royal Liquid Glass V4.0.1
+  Royal Liquid Glass V4.1.0
 
   <br><br>
 
@@ -1939,7 +1939,7 @@ async function renderDashboard(
 
     "p",
 
-    "Portal: PGFC Royal Liquid Glass V4.0.1",
+    "Portal: PGFC Royal Liquid Glass V4.1.0",
 
     system
 
@@ -6003,8 +6003,8 @@ import {getFirestore,collection,doc,getDoc,getDocs,updateDoc,deleteDoc,query,whe
 const app=getApps().find(a=>a.name==='[DEFAULT]'),auth=getAuth(app),db=getFirestore(app);const el=(t,v)=>{const n=document.createElement(t);if(v!==undefined)n.textContent=v;return n};const panel=el('section');panel.className='panel';panel.hidden=true;const heading=el('h2','Gallery Social Moderation'), select=el('select'), output=el('div'), msg=el('p');const b=(label,fn)=>{const n=el('button',label);n.type='button';n.onclick=async()=>{n.disabled=true;try{await fn()}catch(e){msg.textContent=e.code||e.message}finally{n.disabled=false}};return n};
 async function verify(){const u=auth.currentUser;if(!u)throw Error('Sign in required');const a=await getDoc(doc(db,'admins',u.uid));if(!a.exists()||a.data().active!==true||a.data().role!=='superadmin')throw Error('Access denied');return u.uid}
 async function posts(){await verify();const snap=await getDocs(collection(db,'public_gallery'));select.replaceChildren();for(const d of snap.docs){const o=el('option',String(d.data().title||d.id));o.value=d.id;select.append(o)}await load()}
-async function load(){await verify();output.replaceChildren();if(!select.value)return;const id=select.value;for(const kind of ['comments','reports']){output.append(el('h3',kind));const snap=await getDocs(query(collection(db,'public_gallery',id,kind),limit(100)));for(const d of snap.docs){const data=d.data(), row=el('div');row.className='panel';row.append(el('p',String(data.text||data.reason||'')),el('small',String(data.status||'Report')));if(kind==='comments')for(const state of ['approved','hidden'])row.append(b(state,async()=>{await verify();await updateDoc(d.ref,{status:state});await load()}));row.append(b('Delete',async()=>{if(confirm('Permanently delete?')){await verify();await deleteDoc(d.ref);await load()}}));output.append(row)}}}
-panel.append(heading,b('Load published media / refresh',posts),select,b('Load comments and reports',load),msg,output);document.querySelector('#app main').append(panel);onAuthStateChanged(auth,async u=>{panel.hidden=true;output.replaceChildren();if(u)try{const uid=await verify();if(auth.currentUser?.uid===uid)panel.hidden=false}catch{}});
+async function load(){await verify();output.replaceChildren();if(!select.value)return;const id=select.value;for(const kind of ['comments','reports']){output.append(el('h3',kind));const snap=await getDocs(query(collection(db,'public_gallery',id,kind),limit(100)));for(const d of snap.docs){const data=d.data(), row=el('div');row.className='panel';row.append(el('p',String(data.text||data.reason||'')),el('small',String(data.status||'Report')+(data.createdAt?.toDate?' • '+data.createdAt.toDate().toLocaleString():'')));if(data.parent)row.append(el('small','Reply to '+data.parent));if(kind==='comments')for(const state of ['approved','hidden'])row.append(b(state,async()=>{await verify();await updateDoc(d.ref,{status:state});await load()}));row.append(b('Delete',async()=>{if(confirm('Permanently delete?')){await verify();await deleteDoc(d.ref);await load()}}));output.append(row)}}}
+panel.append(heading,el('p','Review comments and reports. Only approved comments are public.'),b('Load published media / refresh',posts),select,b('Load comments and reports',load),msg,output);document.querySelector('#app main').append(panel);onAuthStateChanged(auth,async u=>{panel.hidden=true;output.replaceChildren();if(u)try{const uid=await verify();if(auth.currentUser?.uid===uid)panel.hidden=false}catch{}});
 </script>
 </body>
 
