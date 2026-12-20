@@ -9073,9 +9073,8 @@
 
 
 <section class="royal-feature" id="royalFeature" hidden><span>PGFC • FEATURED MEDIA</span><h2 id="royalFeatureTitle"></h2><button type="button" id="royalFeatureOpen">▶ Open media</button></section>
-<div id="galleryTabs" class="royal-counts" role="group" aria-label="Gallery media type">
-<button type="button" data-gallery-filter="feed" aria-pressed="true"><strong>☷</strong><span>Feed</span></button><button type="button" data-gallery-filter="all" aria-pressed="false"><strong id="galleryAllCount">—</strong><span data-i18n="allMedia">सर्व</span></button><button type="button" data-gallery-filter="photo" aria-pressed="false"><strong id="galleryPhotoCount">—</strong><span data-i18n="photos">फोटो</span></button><button type="button" data-gallery-filter="video" aria-pressed="false"><strong id="galleryVideoCount">—</strong><span data-i18n="videos">व्हिडिओ</span></button></div>
-    <!-- GALLERY SEARCH -->
+<div id="pgfcCompactCounts" class="royal-counts"><button type="button" data-count-filter="all"><strong id="galleryAllCount">—</strong><span>Total Media</span></button><button type="button" data-count-filter="photo"><strong id="galleryPhotoCount">—</strong><span>Photos</span></button><button type="button" data-count-filter="video"><strong id="galleryVideoCount">—</strong><span>Videos</span></button></div><div id="galleryTabs" class="royal-counts" role="group" aria-label="Gallery media type"><button type="button" data-gallery-filter="feed" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 12h16M4 19h16"/></svg><span>Feed</span></button><button type="button" data-gallery-filter="all" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg><span>All</span></button><button type="button" data-gallery-filter="photo" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v18H3z M3 17l6-6 4 4 3-3 5 5 M16 7h.01"/></svg><span>Photos</span></button><button type="button" data-gallery-filter="video" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3z M10 9l5 3-5 3z"/></svg><span>Videos</span></button></div>
+<!-- GALLERY SEARCH -->
 
     <div class="glass-card public-toolbar">
 
@@ -16587,7 +16586,7 @@ function galleryStatus(message, photos = "—", videos = "—") {
 }
 function renderGallery(records) {
     const eligible = records.filter(r => isPublished(r) && r.consent === true && galleryType(r)!=="unknown");
-    const filtered = filterRecords(records,"gallery").filter(r => galleryType(r)!=="unknown").filter(r => ["feed","all"].includes(galleryFilter) || galleryType(r) === galleryFilter);
+    const filtered = filterRecords(eligible,"gallery").filter(r => galleryType(r)!=="unknown").filter(r => ["feed","all"].includes(galleryFilter) || galleryType(r) === galleryFilter);
     const labels = {mr:["दिसणारे रेकॉर्ड", "मीडिया लिंक उपलब्ध नाही", "मीडिया उघडा"],en:["Showing records", "Media link unavailable", "Open media"],hi:["दिखाए गए रिकॉर्ड", "मीडिया लिंक उपलब्ध नहीं", "मीडिया खोलें"]}[currentLanguage()];
     galleryStatus(labels[0]+": "+filtered.length+" / "+eligible.length+"", eligible.filter(r=>galleryType(r)==="photo").length, eligible.filter(r=>galleryType(r)==="video").length);
     const host = byId("publicGallery"); if (!host) return;
@@ -22046,7 +22045,7 @@ if (document.readyState === "loading") {
 <!-- =========================================
      PGFC ROYAL LIQUID GLASS V4.0
      PART 8 - FINAL INTEGRATION
-     RELEASE: 5.0.2
+     RELEASE: 5.1.0
      ========================================= -->
 
 <style>
@@ -22316,7 +22315,7 @@ button, select {
 
     <span>PGFC Royal Liquid Glass</span>
 
-    <span> • V5.0.2 • </span>
+    <span> • V5.1.0 • </span>
 
     <span>Est. 2023</span>
 
@@ -22349,7 +22348,7 @@ button, select {
 
     <h2 id="pgfcDiagnosticsTitle">
 
-        PGFC V5.0.2 Diagnostics
+        PGFC V5.1.0 Diagnostics
 
     </h2>
 
@@ -22405,7 +22404,7 @@ const RELEASE = Object.freeze({
 
     name: "PGFC Royal Liquid Glass",
 
-    version: "5.0.2",
+    version: "5.1.0",
 
     production: false,
 
@@ -24256,7 +24255,7 @@ function initializeFinalRelease() {
 
     console.info(
 
-        "PGFC Royal Liquid Glass V5.0.2",
+        "PGFC Royal Liquid Glass V5.1.0",
 
         "Final integration initialized."
 
@@ -24411,17 +24410,19 @@ import {getFirestore,collection,doc,getDoc,getDocs,getCountFromServer,query,wher
 const app=getApps().find(a=>a.name==='PGFC-PUBLIC-V4'), db=getFirestore(app),auth=getAuth(app),host=document.getElementById('publicGallery');
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n};
 const button=(text,fn)=>{const b=el('button',text);b.type='button';b.onclick=async()=>{b.disabled=true;try{await fn()}catch(e){alert(e.code||e.message||'Operation failed')}finally{b.disabled=false}};return b};
-const login=el('div');login.className='pgfc-social-login';const status=el('span');login.append(status,button('Google Sign in',async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){if(e.code==='auth/popup-blocked')await signInWithRedirect(auth,new GoogleAuthProvider());else throw e}}),button('Sign out',()=>signOut(auth)));document.getElementById('galleryTabs').after(login);getRedirectResult(auth).catch(e=>status.textContent=e.code);const refreshers=new WeakMap();
+const login=el('div');login.className='pgfc-social-login';const status=el('span');login.append(status,button('Google Sign in',async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){if(e.code==='auth/popup-blocked')await signInWithRedirect(auth,new GoogleAuthProvider());else throw e}}),button('Sign out',()=>signOut(auth)));document.getElementById('galleryTabs').after(login);getRedirectResult(auth).catch(e=>status.textContent=e.code);const refreshers=new WeakMap();const icons={"feed": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 5h16M4 12h16M4 19h16\"/></svg>", "all": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z\"/></svg>", "photo": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 3h18v18H3z M3 17l6-6 4 4 3-3 5 5 M16 7h.01\"/></svg>", "video": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 5h18v14H3z M10 9l5 3-5 3z\"/></svg>", "like": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 21S2 15 2 8a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 7-10 13-10 13z\"/></svg>", "comment": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 11a9 9 0 0 1-9 9H3l2-5a9 9 0 1 1 16-4z\"/></svg>", "share": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M22 2L9 15 M22 2l-7 20-6-7-7-6z\"/></svg>", "eye": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6\"/></svg>", "more": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h.01 M12 12h.01 M19 12h.01\"/></svg>"};function setIcon(b,k,n,label){b.innerHTML=icons[k];if(n!=='')b.append(document.createTextNode(' '+n));b.setAttribute('aria-label',label+(n===''?'':' '+n));b.title=label;}
 const requireUser=()=>{if(!auth.currentUser)throw Error('Sign in with Google first');return auth.currentUser.uid};
-function setup(card){const box=card.querySelector('.pgfc-post-actions');if(!box||box.dataset.ready)return;box.dataset.ready='1';const id=card.dataset.postId, base=['public_gallery',id], likes=collection(db,...base,'likes'), comments=collection(db,...base,'comments'), reports=collection(db,...base,'reports');const row=el('div');row.className='pgfc-action-row';const msg=el('small'), list=el('div');list.className='pgfc-comment-list';list.hidden=true;let replyTo='';
+function setup(card){const box=card.querySelector('.pgfc-post-actions');if(!box||box.dataset.ready||!card.closest('.pgfc-feed'))return;box.dataset.ready='1';const id=card.dataset.postId, base=['public_gallery',id], likes=collection(db,...base,'likes'), comments=collection(db,...base,'comments'), reports=collection(db,...base,'reports');const row=el('div');row.className='pgfc-action-row';const msg=el('small'), list=el('dialog');list.className='pgfc-comment-list';list.setAttribute('aria-label','Comments');let replyTo='';
 const like=button('♡ Like',async()=>{const uid=requireUser(),r=doc(likes,uid);if((await getDoc(r)).exists())await deleteDoc(r);else await setDoc(r,{createdAt:serverTimestamp()});await counts()});
-const comment=button('Comment',async()=>{list.hidden=!list.hidden;if(!list.hidden)await load()});
+const comment=button('Comment',async()=>{if(!list.open){list.showModal();await load()}else list.close()});
 const share=button('Share',async()=>{const u=new URL(location.href);u.searchParams.set('post',id);u.hash='gallery';if(navigator.share){try{await navigator.share({url:u.href});return}catch(e){if(e.name==='AbortError')return}}await navigator.clipboard.writeText(u.href);msg.textContent='Post link copied'});
-const more=button('⋯',()=>{menu.hidden=!menu.hidden});const menu=el('div');menu.hidden=true;menu.append(button('Report',async()=>{const uid=requireUser(),reason=prompt('Reason for report (max 500 characters)');if(!reason?.trim())return;await setDoc(doc(reports,uid),{reason:reason.trim().slice(0,500),createdAt:serverTimestamp()});msg.textContent='Report submitted'}));
-row.append(like,comment,share,more);box.append(row,menu,msg,list);
-async function counts(){try{const n=(await getCountFromServer(likes)).data().count;const uid=auth.currentUser?.uid;const mine=uid&&(await getDoc(doc(likes,uid))).exists();like.textContent=(mine?'♥ ':'♡ ')+n+' Like';const c=(await getCountFromServer(query(comments,where('status','==','approved')))).data().count;comment.textContent=c+' Comment'}catch(e){msg.textContent='Social service: '+(e.code||e.message)}}
-async function load(){list.replaceChildren();const uid=auth.currentUser?.uid;const approved=await getDocs(query(comments,where('status','==','approved'),limit(100)));const own=uid?await getDocs(query(comments,where('author','==',uid),limit(100))):null;const docs=new Map([...approved.docs,...(own?.docs||[])].map(d=>[d.id,d]));for(const d of [...docs.values()].sort((a,b)=>(a.data().createdAt?.seconds||0)-(b.data().createdAt?.seconds||0))){const c=d.data(), item=el('div');item.append(el('small',(c.author===uid?'You':'Member')+' • '+c.status+(c.parent?' • Reply':'')),el('p',c.text));if(c.status==='approved')item.append(button('Reply',()=>{requireUser();replyTo=d.id;field.placeholder='Reply…';field.focus()}));if(c.author===uid){item.append(button('Edit',async()=>{const t=prompt('Edit comment',c.text);if(t?.trim()){await updateDoc(d.ref,{text:t.trim().slice(0,1000),status:'pending',updatedAt:serverTimestamp()});await load();await counts()}}),button('Delete',async()=>{if(confirm('Delete comment?')){await deleteDoc(d.ref);await load();await counts()}}))}list.append(item)}const field=el('textarea');field.maxLength=1000;field.placeholder='Write a comment…';list.append(field,button('Post comment',async()=>{const uid=requireUser(),text=field.value.trim();if(!text)return;await addDoc(comments,{author:uid,text,parent:replyTo,status:'pending',createdAt:serverTimestamp(),updatedAt:serverTimestamp()});replyTo='';await load();msg.textContent='Awaiting admin approval'}))}
+const more=button('⋯',()=>{menu.hidden=!menu.hidden});const menu=el('div');menu.hidden=true;menu.append(button('Info',()=>{msg.textContent=card.querySelector('.pgfc-post-head')?.innerText||'Media information'}),button('Download',()=>{const raw=card.querySelector('[data-pgfc-video]')?.dataset.pgfcVideo||card.querySelector('img.pgfc-gallery-zoomable')?.src;if(!raw)return;const u=new URL(raw);if(u.protocol!=='https:')return;u.hash='';const link=el('a','Open original media');link.href=u.href;link.target='_blank';link.rel='noopener noreferrer';msg.replaceChildren(link)}),button('Report',async()=>{const uid=requireUser(),reason=prompt('Reason for report (max 500 characters)');if(!reason?.trim())return;await setDoc(doc(reports,uid),{reason:reason.trim().slice(0,500),createdAt:serverTimestamp()});msg.textContent='Report submitted'}));
+setIcon(like,'like','—','Like');setIcon(comment,'comment','—','Comments');setIcon(share,'share','','Share');setIcon(more,'more','','More');row.append(like,comment,share,more);box.append(row,menu,msg,list);
+async function counts(){try{const n=(await getCountFromServer(likes)).data().count;const uid=auth.currentUser?.uid;const mine=uid&&(await getDoc(doc(likes,uid))).exists();setIcon(like,'like',n,'Like');like.classList.toggle('is-liked',!!mine);like.setAttribute('aria-pressed',String(!!mine));const c=(await getCountFromServer(query(comments,where('status','==','approved')))).data().count;setIcon(comment,'comment',c,'Comments')}catch(e){msg.textContent='Social service: '+(e.code||e.message)}}
+async function load(){list.replaceChildren();const header=el('header');header.append(el('strong','Comments'),button('✕',()=>list.close()));list.append(header);const uid=auth.currentUser?.uid;const approved=await getDocs(query(comments,where('status','==','approved'),limit(100)));const own=uid?await getDocs(query(comments,where('author','==',uid),limit(100))):null;const docs=new Map([...approved.docs,...(own?.docs||[])].map(d=>[d.id,d]));for(const d of [...docs.values()].sort((a,b)=>(a.data().createdAt?.seconds||0)-(b.data().createdAt?.seconds||0))){const c=d.data(), item=el('div');item.className='pgfc-comment-item';item.append(el('small',(c.author===uid?'You':'Member')+' • '+c.status+(c.parent?' • Reply':'')+(c.createdAt?.toDate?' • '+c.createdAt.toDate().toLocaleString():'')),el('p',c.text));if(c.status==='approved')item.append(button('Reply',()=>{requireUser();replyTo=d.id;field.placeholder='Reply…';field.focus()}));if(c.author===uid){item.append(button('Edit',async()=>{const t=prompt('Edit comment',c.text);if(t?.trim()){await updateDoc(d.ref,{text:t.trim().slice(0,1000),status:'pending',updatedAt:serverTimestamp()});await load();await counts()}}),button('Delete',async()=>{if(confirm('Delete comment?')){await deleteDoc(d.ref);await load();await counts()}}))}list.append(item)}const field=el('textarea');field.maxLength=1000;field.placeholder='Write a comment…';list.append(field,button('Post comment',async()=>{const uid=requireUser(),text=field.value.trim();if(!text)return;await addDoc(comments,{author:uid,text,parent:replyTo,status:'pending',createdAt:serverTimestamp(),updatedAt:serverTimestamp()});replyTo='';await load();msg.textContent='Awaiting admin approval'}))}
 refreshers.set(card,counts);counts();}
 function scan(){for(const card of host.querySelectorAll('[data-post-id]'))setup(card);const target=new URLSearchParams(location.search).get('post');if(target&&!host.dataset.deepLink){const card=[...host.querySelectorAll('[data-post-id]')].find(n=>n.dataset.postId===target);if(card){host.dataset.deepLink='1';requestAnimationFrame(()=>card.scrollIntoView({block:'start'}))}}}new MutationObserver(scan).observe(host,{childList:true,subtree:true});scan();onAuthStateChanged(auth,u=>{status.textContent=u?'Signed in':'Sign in to like or comment';for(const c of host.querySelectorAll('[data-post-id]'))refreshers.get(c)?.()});
 </script>
-</body></html>
+<style>
+#pgfcCompactCounts{margin:6px 0;gap:6px}#pgfcCompactCounts button{padding:4px 2px;gap:0;border-radius:10px;min-height:40px}#pgfcCompactCounts strong{font-size:1rem;line-height:1.2}#pgfcCompactCounts span{font-size:.72rem}#galleryTabs{margin:6px 0;gap:4px}#galleryTabs button{padding:6px 2px;gap:3px;border-radius:10px;font-size:.8rem}#galleryTabs svg,.pgfc-action-row svg{width:22px;height:22px;flex:none}.pgfc-action-row button{display:inline-flex;align-items:center;gap:4px;border:0;background:transparent;min-height:44px;padding:6px}.pgfc-action-row .is-liked{color:#ef4444}.pgfc-action-row .is-liked svg{fill:#ef4444}#page-gallery .public-toolbar{display:none}dialog.pgfc-comment-list{position:fixed;inset:auto 0 0 auto;margin:0;width:min(440px,100%);height:100dvh;max-height:100dvh;max-width:100%;padding:18px;border:1px solid var(--glass-border);background:var(--bg-primary,#0b1930);color:var(--text-primary,#fff);overflow:auto;border-radius:18px 0 0 18px}dialog.pgfc-comment-list::backdrop{background:#0008}dialog.pgfc-comment-list header{position:sticky;top:0;background:inherit;display:flex;justify-content:space-between;align-items:center;padding:8px 0;z-index:1}.pgfc-comment-item{padding:12px 0;border-bottom:1px solid #64748b55}.pgfc-comment-item button{margin:4px 4px 0 0}@media(max-width:600px){dialog.pgfc-comment-list{width:100%;height:72dvh;border-radius:20px 20px 0 0}}#pgfcPhotoViewer .pv-stage{touch-action:none;overscroll-behavior:contain}
+</style><script>document.getElementById('pgfcCompactCounts').addEventListener('click',e=>{const b=e.target.closest('[data-count-filter]');if(b)document.querySelector('#galleryTabs [data-gallery-filter="'+b.dataset.countFilter+'"]').click()});</script></body></html>
