@@ -10,7 +10,7 @@ content="width=device-width, initial-scale=1">
 
 <meta name="theme-color" content="#0B1930">
 
-<title>PGFC Royal Liquid Glass V3.0.2</title>
+<title>PGFC Royal Liquid Glass V3.0.3</title>
 
 <style>
 
@@ -413,6 +413,27 @@ footer {
 
 }
 
+
+/* V3.0.3 sidebar */
+.layout{grid-template-columns: minmax(245px,280px) minmax(0,1fr)}
+#nav{padding:16px;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
+#nav button{white-space:normal;overflow-wrap:anywhere;padding:12px;min-height:44px}
+#nav .pgfc-nav-group{font-size:11px;letter-spacing:1.4px;color:var(--muted);margin:20px 8px 6px}
+#nav .pgfc-nav-head{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--accent);font-weight:800}
+#nav #pgfcCloseMenu{display:none;width:auto}
+#nav #pgfcModuleFinder{padding:0;margin:12px 0;border:0;box-shadow:none;background:none;backdrop-filter:none}
+#nav #pgfcModuleSearch{min-width:0;width:100%;font-size:16px}
+#nav #pgfcModuleResults button{color:var(--accent)}
+#nav #pgfcSocialShortcut{color:#0B1930}
+#pgfcMenuBackdrop{position:fixed;inset:0;width:100%;height:100%;margin:0;border:0;border-radius:0;background:#0009;z-index:1000}
+@media(max-width:700px){
+ #nav,#nav.open{display:block;position:fixed;inset:0 auto 0 0;width:min(88vw,340px);max-height:100dvh;height:100dvh;z-index:1001;margin:0;border-radius:0 24px 24px 0;padding: max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));background:var(--base);background:color-mix(in srgb,var(--base) 94%,transparent);backdrop-filter:blur(30px);transform:translateX(-105%);visibility:hidden;transition:transform .25s ease,visibility .25s;overflow-y:auto}
+ #nav.open{transform:translateX(0);visibility:visible}
+ #nav #pgfcCloseMenu{display:block}
+ body.pgfc-menu-open{overflow:hidden}
+}
+@media(prefers-reduced-motion:reduce){#nav{transition:none!important}}
+
 </style>
 
 </head>
@@ -639,18 +660,13 @@ footer {
 
   <!-- FLOATING NAVIGATION -->
 
-  <nav id="nav"></nav>
+  <button id="pgfcMenuBackdrop" type="button" aria-label="Close menu" hidden></button>
+<nav id="nav" aria-label="Admin navigation"></nav>
 
   <!-- MAIN DASHBOARD -->
 
   <main>
 
-    <section id="pgfcModuleFinder" class="panel" aria-label="Find admin module">
-<label for="pgfcModuleSearch">Search admin modules</label>
-<input id="pgfcModuleSearch" type="search" placeholder="Search: Social Media, Members, Events…" autocomplete="off" style="width:100%;font-size:16px">
-<div id="pgfcModuleResults" aria-live="polite" style="margin-top:8px"></div>
-<button id="pgfcSocialShortcut" type="button" class="gold">↗ Social Media Management</button>
-</section>
 <h1 id="heading"></h1>
 
     <div id="view"></div>
@@ -677,7 +693,7 @@ footer {
 
   <br>
 
-  Royal Liquid Glass V3.0.2
+  Royal Liquid Glass V3.0.3
 
   <br><br>
 
@@ -862,12 +878,21 @@ media.addEventListener("change", theme);
 // MOBILE NAVIGATION
 // =====================================
 
-$("menu").onclick = () => {
-
-  $("nav").classList.toggle("open");
-
-};
-
+function setPgfcMenu(open, restore=false){
+  open = Boolean(open && authorized && matchMedia('(max-width:700px)').matches);
+  $('nav').classList.toggle('open',open);
+  $('pgfcMenuBackdrop').hidden=!open;
+  document.body.classList.toggle('pgfc-menu-open',open);
+  $('menu').setAttribute('aria-expanded',String(open));
+  if(open) $('pgfcCloseMenu')?.focus();
+  else if(restore && !$('menu').hidden) $('menu').focus();
+}
+$('menu').setAttribute('aria-controls','nav');
+$('menu').setAttribute('aria-expanded','false');
+$('menu').onclick=()=>setPgfcMenu(!$('nav').classList.contains('open'),true);
+$('pgfcMenuBackdrop').onclick=()=>setPgfcMenu(false,true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape' && $('nav').classList.contains('open'))setPgfcMenu(false,true);});
+matchMedia('(max-width:700px)').addEventListener('change',()=>setPgfcMenu(false));
 
 // =====================================
 // PASSWORD EYE ICON
@@ -1136,7 +1161,7 @@ onAuthStateChanged(auth, async user => {
 
   $("notifications").hidden = true;
 
-  $("nav").classList.remove("open");
+  setPgfcMenu(false);
 
   $("bell").setAttribute(
     "aria-expanded",
@@ -1451,24 +1476,16 @@ function btn(parent, text, action) {
 // FLOATING NAVIGATION MENU
 // =====================================
 
-$("nav").replaceChildren();
-
-for (const [key, title] of Object.entries(menu)) {
-
-  const button = btn(
-
-    $("nav"),
-
-    moduleIcons[key] + "  " + title,
-
-    () => openModule(key)
-
-  );
-
-  button.dataset.key = key;
-
+const navHead=el('div',undefined,$('nav')); navHead.className='pgfc-nav-head';
+el('span','PGFC • MENU',navHead);
+const closeMenu=btn(navHead,'✕',()=>setPgfcMenu(false,true));closeMenu.id='pgfcCloseMenu';closeMenu.setAttribute('aria-label','Close menu');
+$('nav').insertAdjacentHTML('beforeend', "    <section id=\"pgfcModuleFinder\" class=\"panel\" aria-label=\"Find admin module\">\n<label for=\"pgfcModuleSearch\">Search admin modules</label>\n<input id=\"pgfcModuleSearch\" type=\"search\" placeholder=\"Search: Social Media, Members, Events\u2026\" autocomplete=\"off\" style=\"width:100%;font-size:16px\">\n<div id=\"pgfcModuleResults\" aria-live=\"polite\" style=\"margin-top:8px\"></div>\n<button id=\"pgfcSocialShortcut\" type=\"button\" class=\"gold\">\u2197 Social Media Management</button>\n</section>\n");
+const navGroups=[['OVERVIEW',['dashboard']],['ORGANIZATION',['members','leadership','departments','events','finance','applications']],['WEBSITE & MEDIA',['content','socialMedia','gallery','news']],['SYSTEM',['security','settings']]];
+for(const [group,keys] of navGroups){
+ const label=el('div',group,$('nav'));label.className='pgfc-nav-group';
+ for(const key of keys){const button=btn($('nav'),moduleIcons[key]+'  '+menu[key],()=>openModule(key));button.dataset.key=key;}
 }
-
+const navProfile=el('p','PGFC Administrator · Super Administrator',$('nav'));navProfile.style.fontSize='12px';
 
 // =====================================
 // OPEN ADMIN MODULE
@@ -1499,7 +1516,7 @@ async function openModule(key) {
 
   }
 
-  $("nav").classList.remove("open");
+  setPgfcMenu(false);
 
   const currentVersion = ++version;
 
@@ -1509,7 +1526,7 @@ async function openModule(key) {
 
   $("heading").textContent = menu[key];
 
-  for (const button of $("nav").children) {
+  for (const button of $("nav").querySelectorAll("button[data-key]")) {
 
     button.classList.toggle(
 
@@ -1912,7 +1929,7 @@ async function renderDashboard(
 
     "p",
 
-    "Portal: PGFC Royal Liquid Glass V3.0.2",
+    "Portal: PGFC Royal Liquid Glass V3.0.3",
 
     system
 
