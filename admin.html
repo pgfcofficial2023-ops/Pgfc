@@ -10,7 +10,7 @@ content="width=device-width, initial-scale=1">
 
 <meta name="theme-color" content="#0B1930">
 
-<title>PGFC Royal Liquid Glass V4.2.0</title>
+<title>PGFC Royal Liquid Glass V4.3.0</title>
 
 <style>
 
@@ -414,7 +414,7 @@ footer {
 }
 
 
-/* V4.2.0 sidebar */
+/* V4.3.0 sidebar */
 .layout{grid-template-columns: minmax(245px,280px) minmax(0,1fr)}
 #nav{padding:16px;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
 #nav button{white-space:normal;overflow-wrap:anywhere;padding:12px;min-height:44px}
@@ -439,7 +439,7 @@ footer {
 input[type=file]{width:100%;max-width:100%;min-width:0;box-sizing:border-box;} .pgfc-media-picker{min-width:0;max-width:100%;margin:8px 0 16px;overflow-wrap:anywhere;} .pgfc-media-picker button{margin:4px;max-width:100%;white-space:normal;} .pgfc-media-choice{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0;} .pgfc-media-choice img{width:64px;height:64px;object-fit:contain;} .pgfc-media-choice span{min-width:0;overflow-wrap:anywhere;}
 </style>
 
-<style>:root[data-theme=light]{--gold:#0369A1;--accent:#075985;--bg:linear-gradient(135deg,#BAE6FD,#EAF7FF,#FFFFFF);--line:#07598530}:root:not([data-theme=light]){--gold:#60A5FA;--accent:#A5F3FC}</style></head>
+<style>:root[data-theme=light]{--gold:#0369A1;--accent:#075985;--bg:linear-gradient(135deg,#BAE6FD,#EAF7FF,#FFFFFF);--line:#07598530}:root:not([data-theme=light]){--gold:#60A5FA;--accent:#A5F3FC}</style><style>#app.layout{display:block;max-width:920px;margin:16px auto;padding:0 12px}#app[hidden],#adminBack[hidden],#adminSearchToggle[hidden]{display:none!important}#nav,#pgfcMenuBackdrop{display:none!important}#app main{width:100%;min-width:0}#heading{font-size:1.35rem;margin:12px 0}#adminBack{padding:7px 12px;margin:0} .minimal-list{border:1px solid var(--line);border-radius:14px;overflow:hidden}.minimal-row{display:flex!important;align-items:center;gap:12px;width:100%;text-align:left;margin:0!important;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 12px;min-height:48px;background:transparent}.minimal-icon{display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:8px;color:white;box-shadow:inset 0 2px 2px #fff6,0 3px 0 #0003}.minimal-chevron{margin-left:auto}#adminSearchDialog{width:min(94vw,520px);max-height:80dvh;overflow:auto;background:var(--base);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:16px}#adminSearchDialog::backdrop{background:#0008}#adminSearchDialog #pgfcModuleFinder{padding:8px;box-shadow:none}#adminSearchDialog #pgfcModuleResults button{display:block;width:100%;text-align:left;margin:5px 0}header #adminSearchToggle{padding:8px;min-width:40px}#view .panel{padding:14px;margin-bottom:12px}header{gap:8px;flex-wrap:wrap}footer{padding:12px;font-size:12px}</style></head>
 
 <body>
 
@@ -496,6 +496,7 @@ input[type=file]{width:100%;max-width:100%;min-width:0;box-sizing:border-box;} .
 
   <div>
 
+    <button id="adminSearchToggle" type="button" hidden aria-label="Search admin"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button>
     <button
       id="bell"
       hidden
@@ -670,7 +671,7 @@ input[type=file]{width:100%;max-width:100%;min-width:0;box-sizing:border-box;} .
 
   <main>
 
-<h1 id="heading"></h1>
+<button id="adminBack" type="button" hidden>‹ Dashboard</button><h1 id="heading"></h1>
 
     <div id="view"></div>
 
@@ -696,7 +697,7 @@ input[type=file]{width:100%;max-width:100%;min-width:0;box-sizing:border-box;} .
 
   <br>
 
-  Royal Liquid Glass V4.2.0
+  Royal Liquid Glass V4.3.0
 
   <br><br>
 
@@ -861,13 +862,13 @@ try {
   $("theme").value =
 
     localStorage.getItem("pgfc-theme")
-    || "dark";
+    || "system";
 
 } catch {}
 
 if (!$("theme").value) {
 
-  $("theme").value = "dark";
+  $("theme").value = "system";
 
 }
 
@@ -1161,7 +1162,7 @@ onAuthStateChanged(auth, async user => {
 
   $("bell").hidden = true;
 
-  $("menu").hidden = true;
+  $("menu").hidden = true; $("adminSearchToggle").hidden=true; $("adminSearchDialog")?.close();
 
   $("notifications").hidden = true;
 
@@ -1234,7 +1235,7 @@ onAuthStateChanged(auth, async user => {
 
     $("bell").hidden = false;
 
-    $("menu").hidden = false;
+    $("menu").hidden = true; $("adminSearchToggle").hidden=false;
 
     status(
       "Administrator access verified."
@@ -1354,6 +1355,7 @@ const modules = {
 // =====================================
 
 const moduleIcons = {
+  homeSlider: "▣",
   mediaManager: "▧",
 
   dashboard: "◈",
@@ -1489,7 +1491,7 @@ const navHead=el('div',undefined,$('nav')); navHead.className='pgfc-nav-head';
 const navBrand=el('span',undefined,navHead);navBrand.id='pgfcNavBrand';el('span','PGFC • MENU',navBrand);
 const closeMenu=btn(navHead,'✕',()=>setPgfcMenu(false,true));closeMenu.id='pgfcCloseMenu';closeMenu.setAttribute('aria-label','Close menu');
 $('nav').insertAdjacentHTML('beforeend', "    <section id=\"pgfcModuleFinder\" class=\"panel\" aria-label=\"Find admin module\">\n<label for=\"pgfcModuleSearch\">Search admin modules</label>\n<input id=\"pgfcModuleSearch\" type=\"search\" placeholder=\"Search: Social Media, Members, Events\u2026\" autocomplete=\"off\" style=\"width:100%;font-size:16px\">\n<div id=\"pgfcModuleResults\" aria-live=\"polite\" style=\"margin-top:8px\"></div>\n<button id=\"pgfcSocialShortcut\" type=\"button\" class=\"gold\">\u2197 Social Media Management</button>\n</section>\n");
-const navGroups=[['OVERVIEW',['dashboard']],['ORGANIZATION',['members','leadership','departments','events','finance','applications']],['WEBSITE & MEDIA',['content','socialMedia','contactInfo','branding','mediaManager','gallery','news']],['SYSTEM',['security','settings']]];
+const navGroups=[['OVERVIEW',['dashboard']],['ORGANIZATION',['members','leadership','departments','events','finance','applications']],['WEBSITE & MEDIA',['homeSlider','content','socialMedia','contactInfo','branding','mediaManager','gallery','news']],['SYSTEM',['security','settings']]];
 for(const [group,keys] of navGroups){
  const label=el('div',group,$('nav'));label.className='pgfc-nav-group';
  for(const key of keys){const button=btn($('nav'),moduleIcons[key]+'  '+menu[key],()=>openModule(key));button.dataset.key=key;}
@@ -1501,13 +1503,17 @@ const navProfile=el('p','PGFC Administrator · Super Administrator',$('nav'));na
 // =====================================
 const moduleSearch = $("pgfcModuleSearch");
 const moduleResults = $("pgfcModuleResults");
-const moduleAliases = {mediaManager:"upload photo video pdf imagekit media library",contactInfo:"phone mobile number email address whatsapp संपर्क",branding:"logo favicon image branding लोगो",socialMedia:"instagram snapchat whatsapp youtube facebook social links",members:"member people",content:"website publish",security:"activity logs"};
+const searchDialog=el('dialog',undefined,document.body);searchDialog.id='adminSearchDialog';searchDialog.setAttribute('aria-label','Search admin modules');
+btn(searchDialog,'Close',()=>searchDialog.close());searchDialog.append($('pgfcModuleFinder'));$('pgfcSocialShortcut').hidden=true;
+$('adminSearchToggle').onclick=()=>{requireAdmin();searchDialog.showModal();moduleSearch.focus();};$('adminBack').onclick=()=>openModule('dashboard').catch(fail);
+
+const moduleAliases = {homeSlider:"home slide slider notice message सूचना फोटो मुख्यपृष्ठ",mediaManager:"upload photo video pdf imagekit media library",contactInfo:"phone mobile number email address whatsapp संपर्क",branding:"logo favicon image branding लोगो",socialMedia:"instagram snapchat whatsapp youtube facebook social links",members:"member people",content:"website publish",security:"activity logs"};
 function findModules(){
   moduleResults.replaceChildren();
   const q=moduleSearch.value.trim().toLowerCase();
   if(!q || !authorized) return;
   const matches=Object.entries(menu).filter(([key,title])=>(title+" "+key+" "+(moduleAliases[key]||"")).toLowerCase().includes(q));
-  for(const [key,title] of matches) btn(moduleResults,title,()=>{moduleSearch.value="";moduleResults.replaceChildren();return openModule(key);});
+  for(const [key,title] of matches) btn(moduleResults,title,()=>{moduleSearch.value="";moduleResults.replaceChildren();searchDialog.close();return openModule(key);});
   if(!matches.length) el("p","No matching modules.",moduleResults);
 }
 moduleSearch.addEventListener("input",findModules);
@@ -1533,7 +1539,7 @@ async function openModule(key) {
 
   view.replaceChildren();
 
-  $("heading").textContent = menu[key];
+  $("heading").textContent = menu[key]; $("adminBack").hidden=key==="dashboard";
 
   for (const button of $("nav").querySelectorAll("button[data-key]")) {
 
@@ -1600,536 +1606,10 @@ async function openModule(key) {
 // ROYAL ADMIN DASHBOARD
 // =====================================
 
-async function renderDashboard(
-  view,
-  currentVersion
-) {
-
-  const uid = requireAdmin();
-
-  const welcome = el(
-
-    "section",
-
-    undefined,
-
-    view
-
-  );
-
-  welcome.className = "panel";
-
-  const title = el(
-
-    "h2",
-
-    "Welcome, PGFC Administrator",
-
-    welcome
-
-  );
-
-  title.style.color = "var(--accent)";
-
-  el(
-
-    "p",
-
-    "Royal Administration · Est. 2023",
-
-    welcome
-
-  );
-
-  el(
-
-    "p",
-
-    auth.currentUser.email,
-
-    welcome
-
-  );
-
-  const verified = el(
-
-    "small",
-
-    "◇ Super Administrator Access Verified",
-
-    welcome
-
-  );
-
-  verified.style.color = "var(--accent)";
-
-  el(
-
-    "h2",
-
-    "Organization Overview",
-
-    view
-
-  );
-
-  const grid = el(
-
-    "div",
-
-    undefined,
-
-    view
-
-  );
-
-  grid.className = "cards";
-
-  const totals = {};
-
-  const tasks = Object.entries(modules).map(
-
-    async ([moduleKey, module]) => {
-
-      const card = el(
-
-        "article",
-
-        undefined,
-
-        grid
-
-      );
-
-      const icon = el(
-
-        "div",
-
-        moduleIcons[moduleKey],
-
-        card
-
-      );
-
-      icon.style.color = "var(--accent)";
-
-      icon.style.fontSize = "25px";
-
-      el(
-
-        "small",
-
-        module[0],
-
-        card
-
-      );
-
-      const count = el(
-
-        "strong",
-
-        "…",
-
-        card
-
-      );
-
-      btn(
-
-        card,
-
-        "Open",
-
-        () => openModule(moduleKey)
-
-      );
-
-      try {
-
-        const snapshot = await getDocs(
-
-          collection(db, moduleKey)
-
-        );
-
-        if (
-
-          currentVersion !== version ||
-
-          auth.currentUser?.uid !== uid
-
-        ) {
-
-          return;
-
-        }
-
-        totals[moduleKey] = snapshot.size;
-
-        count.textContent = String(
-
-          snapshot.size
-
-        );
-
-      } catch (error) {
-
-        if (currentVersion !== version) {
-
-          return;
-
-        }
-
-        count.textContent = "—";
-
-        el(
-
-          "small",
-
-          error.code || "Unable to load",
-
-          card
-
-        );
-
-      }
-
-    }
-
-  );
-
-
-// =====================================
-// DASHBOARD QUICK ACTIONS
-// =====================================
-
-  const quick = el(
-
-    "section",
-
-    undefined,
-
-    view
-
-  );
-
-  quick.className = "panel";
-
-  quick.style.marginTop = "16px";
-
-  el(
-
-    "h2",
-
-    "Quick Actions",
-
-    quick
-
-  );
-
-  const quickActions = [
-
-    ["Social Media Management", "socialMedia"],
-
-    ["+ Add Member", "members"],
-
-    ["+ Create Event", "events"],
-
-    ["+ Add News", "news"],
-
-    ["+ Finance Entry", "finance"],
-
-    ["+ Add Gallery", "gallery"],
-
-    ["Review Applications", "applications"],
-    ["Social Media Links", "socialMedia"]
-
-  ];
-
-  for (const [label, key] of quickActions) {
-
-    const button = btn(
-
-      quick,
-
-      label,
-
-      () => openModule(key)
-
-    );
-
-    button.className = "gold";
-
-  }
-
-
-// =====================================
-// DASHBOARD STATISTICS CHART
-// =====================================
-
-  const analytics = el(
-
-    "section",
-
-    undefined,
-
-    view
-
-  );
-
-  analytics.className = "panel";
-
-  el(
-
-    "h2",
-
-    "Organization Statistics",
-
-    analytics
-
-  );
-
-  const chart = el(
-
-    "div",
-
-    undefined,
-
-    analytics
-
-  );
-
-  el(
-
-    "p",
-
-    "Loading Firebase statistics...",
-
-    chart
-
-  );
-
-
-// =====================================
-// SYSTEM INFORMATION
-// =====================================
-
-  const system = el(
-
-    "section",
-
-    undefined,
-
-    view
-
-  );
-
-  system.className = "panel";
-
-  el(
-
-    "h2",
-
-    "System Information",
-
-    system
-
-  );
-
-  el(
-
-    "p",
-
-    "Portal: PGFC Royal Liquid Glass V4.2.0",
-
-    system
-
-  );
-
-  el(
-
-    "p",
-
-    "Authentication: Firebase",
-
-    system
-
-  );
-
-  el(
-
-    "p",
-
-    "Database: Cloud Firestore",
-
-    system
-
-  );
-
-  el(
-
-    "p",
-
-    "Access Role: Super Administrator",
-
-    system
-
-  );
-
-  el(
-
-    "p",
-
-    "CAPTCHA: Planned for V3.1",
-
-    system
-
-  );
-
-  const refresh = btn(
-
-    system,
-
-    "↻ Refresh Dashboard",
-
-    () => openModule("dashboard")
-
-  );
-
-  refresh.className = "gold";
-
-
-// =====================================
-// LOAD REAL DATABASE STATISTICS
-// =====================================
-
-  await Promise.all(tasks);
-
-  if (
-
-    currentVersion !== version ||
-
-    auth.currentUser?.uid !== uid
-
-  ) {
-
-    return;
-
-  }
-
-  chart.replaceChildren();
-
-  const chartModules = [
-
-    "members",
-
-    "departments",
-
-    "events",
-
-    "news",
-
-    "applications"
-
-  ];
-
-  const max = Math.max(
-
-    1,
-
-    ...chartModules.map(
-
-      key => totals[key] || 0
-
-    )
-
-  );
-
-  for (const key of chartModules) {
-
-    const available = Object.hasOwn(
-
-      totals,
-
-      key
-
-    );
-
-    const value = totals[key] || 0;
-
-    const row = el(
-
-      "div",
-
-      undefined,
-
-      chart
-
-    );
-
-    row.style.margin = "15px 0";
-
-    const label = el(
-
-      "div",
-
-      menu[key] + " — " +
-
-        (available ? value : "Unavailable"),
-
-      row
-
-    );
-
-    label.style.marginBottom = "7px";
-
-    label.style.fontSize = "13px";
-
-    const track = el(
-
-      "div",
-
-      undefined,
-
-      row
-
-    );
-
-    track.style.height = "10px";
-
-    track.style.borderRadius = "20px";
-
-    track.style.background = "var(--line)";
-
-    track.style.overflow = "hidden";
-
-    const bar = el(
-
-      "div",
-
-      undefined,
-
-      track
-
-    );
-
-    bar.style.height = "100%";
-
-    bar.style.width =
-
-      (available ? value / max * 100 : 0) + "%";
-
-    bar.style.borderRadius = "20px";
-
-    bar.style.background =
-
-      "linear-gradient(90deg,#AD8725,#60A5FA,#A5F3FC)";
-
-  }
-
+async function renderDashboard(view,currentVersion){
+ requireAdmin(); const list=el('section',undefined,view);list.className='minimal-list';
+ for(const [key,title] of Object.entries(menu)){if(key==='dashboard')continue;const b=btn(list,'',()=>openModule(key));b.className='minimal-row';const i=el('span',moduleIcons[key]||'•',b);i.className='minimal-icon';i.style.background=['#2563eb','#db2777','#059669','#7c3aed','#ea580c'][list.children.length%5];el('span',title,b);el('span','›',b).className='minimal-chevron';}
 }
-
 // PGFC V3.0 PART 4 END
 
 // PGFC V3.0 PART 5 START
@@ -5858,9 +5338,9 @@ console.info(
 // ==========================================
 
 function sliderValidate(raw){if(!raw||!Array.isArray(raw.slides)||raw.slides.length>10)throw Error('Maximum 10 slides');return {seconds:Math.max(3,Math.min(30,Number(raw.seconds)||5)),slides:raw.slides.map(s=>{const title=String(s.title||'').trim(),text=String(s.text||'').trim(),url=String(s.url||'').trim(),type=s.type==='video'?'video':'photo',language=['mr','en','hi','all'].includes(s.language)?s.language:'all';if(title.length>150||text.length>1000||url.length>2048||(!title&&!text&&!url))throw Error('Invalid slide content');if(url){const u=new URL(url);if(u.protocol!=='https:'||u.username||u.password||!['ik.imagekit.io','pgfc-official.in'].includes(u.hostname))throw Error('Use HTTPS ImageKit or PGFC media URL');}return {title,text,url,type,language};})};}
-async function renderHomeSlider(view,ver){const uid=requireAdmin(),active=()=>authorized&&version===ver&&auth.currentUser?.uid===uid,ref=doc(db,'public_settings','pgfc_home_slider');const form=el('form',undefined,view);form.className='panel';el('h2','Home Live Slider',form);el('p','Up to 10 slides. Top to bottom is display order. Blank media URL creates a text-only slide. Publish only public, consented content.',form);const speed=el('input',undefined,el('label','Seconds per slide (3–30)',form));speed.type='number';speed.min=3;speed.max=30;speed.value=5;const list=el('div',undefined,form);let rows=[];function add(s={}){if(rows.length>=10)return;const panel=el('div',undefined,list);panel.className='panel';const fields={};for(const [key,label] of [['title','Title'],['text','Message / Notice'],['url','Public media URL']]){const input=el(key==='text'?'textarea':'input',undefined,el('label',label,panel));input.value=s[key]||'';input.maxLength=key==='title'?150:key==='text'?1000:2048;fields[key]=input;}for(const [key,opts] of [['type',['photo','video']],['language',['all','mr','en','hi']]]){const input=el('select',undefined,el('label',key,panel));for(const v of opts){const o=el('option',v,input);o.value=v;}input.value=s[key]||opts[0];fields[key]=input;}const row={panel,fields};rows.push(row);btn(panel,'Remove slide',()=>{rows=rows.filter(r=>r!==row);panel.remove()});btn(panel,'Move up',()=>{const i=rows.indexOf(row);if(i>0){list.insertBefore(panel,rows[i-1].panel);[rows[i-1],rows[i]]=[rows[i],rows[i-1]];}});}
-const addButton=btn(form,'Add slide',()=>add());const approval=el('input',undefined,el('label','Approve all content for public publication',form));approval.type='checkbox';const save=el('button','Save & Publish',form);save.type='submit';save.disabled=true;const remove=btn(form,'Unpublish slider',()=>commit(true));remove.disabled=true;const msg=el('p','Loading…',form);let busy=false;try{const snap=await getDoc(ref);if(!active())return;if(snap.exists()){const data=sliderValidate(JSON.parse(snap.data().body));speed.value=data.seconds;data.slides.forEach(add);}save.disabled=remove.disabled=false;msg.textContent='Ready';}catch(e){msg.textContent=e.message;return;}
-async function commit(unpublish){if(!active()||busy)return;if(unpublish&&!confirm('Unpublish all slider content?'))return;busy=true;save.disabled=remove.disabled=true;try{requireAdmin();const batch=writeBatch(db);if(unpublish){const snap=await getDoc(ref);if(!snap.exists())throw Error('No published slider');batch.update(ref,{published:false});}else{if(!approval.checked)throw Error('Confirm public publication');const data=sliderValidate({seconds:speed.value,slides:rows.map(r=>Object.fromEntries(Object.entries(r.fields).map(([k,v])=>[k,v.value])))});const body=JSON.stringify(data);if(body.length>20000)throw Error('Total slider content exceeds 20,000 characters');batch.set(ref,{title:'PGFC Home Slider',body,published:true,publishedAt:serverTimestamp()});}batch.set(doc(collection(db,'activity')),{actor:uid,module:'settings',action:unpublish?'Unpublished home slider':'Published home slider',target:'pgfc_home_slider',createdAt:serverTimestamp()});if(!active())return;await batch.commit();if(active()){msg.textContent=unpublish?'Unpublished':'Published successfully';approval.checked=false;}}catch(e){if(active())msg.textContent=e.message;}finally{busy=false;if(active())save.disabled=remove.disabled=false;}}form.onsubmit=e=>{e.preventDefault();commit(false)};}
+async function renderHomeSlider(view,ver){const uid=requireAdmin(),active=()=>authorized&&version===ver&&auth.currentUser?.uid===uid,ref=doc(db,'public_settings','pgfc_home_slider');const form=el('form',undefined,view);form.className='panel';el('h2','Home Live Slider',form);el('p','Up to 10 slides. Top to bottom is display order. Blank media URL creates a text-only slide. Publish only public, consented content.',form);const speed=el('input',undefined,el('label','Seconds per slide (3–30)',form));speed.type='number';speed.min=3;speed.max=30;speed.value=5;const list=el('div',undefined,form);let rows=[];function add(s={}){if(rows.length>=10)return;const panel=el('div',undefined,list);panel.className='panel';const fields={};for(const [key,label] of [['title','Title'],['text','Message / Notice'],['url','Public media URL']]){const input=el(key==='text'?'textarea':'input',undefined,el('label',label,panel));input.value=s[key]||'';input.maxLength=key==='title'?150:key==='text'?1000:2048;fields[key]=input;if(key==='url')pgfcMediaPicker(panel,input,'Gallery',ver,true);}for(const [key,opts] of [['type',['photo','video']],['language',['all','mr','en','hi']]]){const input=el('select',undefined,el('label',key,panel));for(const v of opts){const o=el('option',v,input);o.value=v;}input.value=s[key]||opts[0];fields[key]=input;}const row={panel,fields};rows.push(row);btn(panel,'Remove slide',()=>{rows=rows.filter(r=>r!==row);panel.remove()});btn(panel,'Move up',()=>{const i=rows.indexOf(row);if(i>0){list.insertBefore(panel,rows[i-1].panel);[rows[i-1],rows[i]]=[rows[i],rows[i-1]];}});}
+const addButton=btn(form,'Add slide',()=>add());const approval=el('input',undefined,el('label','Approve all content for public publication',form));approval.type='checkbox';approval.style.cssText='width:auto;display:inline-block';const save=el('button','Save & Publish',form);save.type='submit';save.disabled=true;const remove=btn(form,'Unpublish slider',()=>commit(true));remove.disabled=true;const msg=el('p','Loading…',form);let busy=false;try{const snap=await getDoc(ref);if(!active())return;if(snap.exists()){const data=sliderValidate(JSON.parse(snap.data().body));speed.value=data.seconds;data.slides.forEach(add);}save.disabled=remove.disabled=false;msg.textContent='Ready';}catch(e){msg.textContent=e.message;return;}
+async function commit(unpublish){if(!active()||busy)return;if(unpublish&&!confirm('Unpublish all slider content?'))return;busy=true;save.disabled=remove.disabled=true;try{requireAdmin();const batch=writeBatch(db);if(unpublish){const snap=await getDoc(ref);if(!snap.exists())throw Error('No published slider');batch.update(ref,{published:false});}else{if(!approval.checked)throw Error('Confirm public publication');if(!rows.length)throw Error('Add at least one slide or use Unpublish');const data=sliderValidate({seconds:speed.value,slides:rows.map(r=>Object.fromEntries(Object.entries(r.fields).map(([k,v])=>[k,v.value])))});const body=JSON.stringify(data);if(body.length>20000)throw Error('Total slider content exceeds 20,000 characters');batch.set(ref,{title:'PGFC Home Slider',body,published:true,publishedAt:serverTimestamp()});}batch.set(doc(collection(db,'activity')),{actor:uid,module:'settings',action:unpublish?'Unpublished home slider':'Published home slider',target:'pgfc_home_slider',createdAt:serverTimestamp()});if(!active())return;await batch.commit();if(active()){msg.textContent=unpublish?'Unpublished':'Published successfully';approval.checked=false;}}catch(e){if(active())msg.textContent=e.message;}finally{busy=false;if(active())save.disabled=remove.disabled=false;}}form.onsubmit=e=>{e.preventDefault();commit(false)};}
 
 const socialPlatforms={instagram:['Instagram',['instagram.com','www.instagram.com']],snapchat:['Snapchat',['snapchat.com','www.snapchat.com']],whatsapp:['WhatsApp Group',['chat.whatsapp.com']],youtube:['YouTube',['youtube.com','www.youtube.com']],facebook:['Facebook',['facebook.com','www.facebook.com','m.facebook.com']]};
 function validSocial(key,value){try{const u=new URL(value);return value.length<=2048 && u.protocol==='https:' && !u.username && !u.password && !u.port && socialPlatforms[key][1].includes(u.hostname) && u.pathname.length>1 && (key!=='whatsapp'||/^\/[A-Za-z0-9_-]+\/?$/.test(u.pathname));}catch{return false;}}
