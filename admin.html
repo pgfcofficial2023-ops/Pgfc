@@ -10,7 +10,7 @@ content="width=device-width, initial-scale=1">
 
 <meta name="theme-color" content="#0B1930">
 
-<title>PGFC Royal Liquid Glass V4.3.1</title>
+<title>PGFC Royal Liquid Glass V4.3.2</title>
 
 <style>
 
@@ -414,7 +414,7 @@ footer {
 }
 
 
-/* V4.3.1 sidebar */
+/* V4.3.2 sidebar */
 .layout{grid-template-columns: minmax(245px,280px) minmax(0,1fr)}
 #nav{padding:16px;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
 #nav button{white-space:normal;overflow-wrap:anywhere;padding:12px;min-height:44px}
@@ -673,7 +673,7 @@ input[type=file]{width:100%;max-width:100%;min-width:0;box-sizing:border-box;} .
 
 <button id="adminBack" type="button" hidden>‹ Home</button><h1 id="heading"></h1>
 
-    <div id="view"></div>
+    <div id="view"></div><nav id="pgfcBottomNav" aria-label="Quick navigation"><button type="button" data-route="home">⌂<span>Home</span></button><button type="button" data-route="dashboard">▦<span>Dashboard</span></button><button type="button" data-route="quickPost">＋<span>New Post</span></button><button type="button" data-route="settings">⚙<span>Settings</span></button></nav>
 
   </main>
 
@@ -697,7 +697,7 @@ input[type=file]{width:100%;max-width:100%;min-width:0;box-sizing:border-box;} .
 
   <br>
 
-  Royal Liquid Glass V4.3.1
+  Royal Liquid Glass V4.3.2
 
   <br><br>
 
@@ -1392,7 +1392,7 @@ const moduleIcons = {
 // =====================================
 
 const menu = {
- home: "Home", quickPost: "New Post",
+ home: "Home", quickPost: "New Post", moderation: "Comments & Reports",
   homeSlider: "Home Live Slider",
   mediaManager: "Media Manager",
 
@@ -1506,7 +1506,7 @@ const moduleSearch = $("pgfcModuleSearch");
 const moduleResults = $("pgfcModuleResults");
 const searchDialog=el('dialog',undefined,document.body);searchDialog.id='adminSearchDialog';searchDialog.setAttribute('aria-label','Search admin modules');
 btn(searchDialog,'Close',()=>searchDialog.close());searchDialog.append($('pgfcModuleFinder'));$('pgfcSocialShortcut').hidden=true;
-$('adminSearchToggle').onclick=()=>{requireAdmin();searchDialog.showModal();moduleSearch.focus();};$('adminBack').onclick=()=>openModule('home').catch(fail);
+$('adminSearchToggle').onclick=()=>{requireAdmin();searchDialog.showModal();moduleSearch.focus();};$('adminBack').onclick=()=>openModule('home').catch(fail);document.getElementById('pgfcBottomNav').addEventListener('click',e=>{const b=e.target.closest('[data-route]');if(b)openModule(b.dataset.route).catch(fail)});document.addEventListener('pgfc-admin-route',e=>{for(const b of document.querySelectorAll('#pgfcBottomNav button'))b.setAttribute('aria-current',b.dataset.route===e.detail?'page':'false');window.scrollTo(0,0)});
 
 const moduleAliases = {homeSlider:"home slide slider notice message सूचना फोटो मुख्यपृष्ठ",mediaManager:"upload photo video pdf imagekit media library",contactInfo:"phone mobile number email address whatsapp संपर्क",branding:"logo favicon image branding लोगो",socialMedia:"instagram snapchat whatsapp youtube facebook social links",members:"member people",content:"website publish",security:"activity logs"};
 function findModules(){
@@ -1539,7 +1539,7 @@ async function openModule(key) {
   const view = $("view");
 
   view.replaceChildren();
-
+  document.dispatchEvent(new CustomEvent("pgfc-admin-route",{detail:key}));
   $("heading").textContent = menu[key]; $("adminBack").hidden=key==="home";
 
   for (const button of $("nav").querySelectorAll("button[data-key]")) {
@@ -1554,6 +1554,7 @@ async function openModule(key) {
 
   }
 
+  if(key==="moderation"){return;}
   if(key==="home"){renderHome(view);return;}
  if(key==="quickPost"){renderQuickPost(view,currentVersion);return;}
  if (key === "dashboard") {
@@ -5498,8 +5499,8 @@ const app=getApps().find(a=>a.name==='[DEFAULT]'),auth=getAuth(app),db=getFirest
 async function verify(){const u=auth.currentUser;if(!u)throw Error('Sign in required');const a=await getDoc(doc(db,'admins',u.uid));if(!a.exists()||a.data().active!==true||a.data().role!=='superadmin')throw Error('Access denied');return u.uid}
 async function posts(){await verify();const snap=await getDocs(collection(db,'public_gallery'));select.replaceChildren();for(const d of snap.docs){const o=el('option',String(d.data().title||d.id));o.value=d.id;select.append(o)}await load()}
 async function load(){await verify();output.replaceChildren();if(!select.value)return;const id=select.value;for(const kind of ['comments','reports']){output.append(el('h3',kind));const snap=await getDocs(query(collection(db,'public_gallery',id,kind),limit(100)));for(const d of snap.docs){const data=d.data(), row=el('div');row.className='panel';row.append(el('p',String(data.text||data.reason||'')),el('small',String(data.status||'Report')+(data.createdAt?.toDate?' • '+data.createdAt.toDate().toLocaleString():'')));if(data.parent)row.append(el('small','Reply to '+data.parent));if(kind==='comments')for(const state of ['approved','hidden'])row.append(b(state,async()=>{await verify();await updateDoc(d.ref,{status:state});await load()}));row.append(b('Delete',async()=>{if(confirm('Permanently delete?')){await verify();await deleteDoc(d.ref);await load()}}));output.append(row)}}}
-panel.append(heading,el('p','Review comments and reports. Only approved comments are public.'),b('Load published media / refresh',posts),select,b('Load comments and reports',load),msg,output);document.querySelector('#app main').append(panel);onAuthStateChanged(auth,async u=>{panel.hidden=true;output.replaceChildren();if(u)try{const uid=await verify();if(auth.currentUser?.uid===uid)panel.hidden=false}catch{}});
+panel.append(heading,el('p','Review comments and reports. Only approved comments are public.'),b('Load published media / refresh',posts),select,b('Load comments and reports',load),msg,output);document.querySelector('#app main').append(panel);let route='',epoch=0;async function sync(){const n=++epoch;panel.hidden=true;output.replaceChildren();if(route!=='moderation')return;try{const uid=await verify();if(n===epoch&&route==='moderation'&&auth.currentUser?.uid===uid){document.getElementById('view').append(panel);panel.hidden=false;}}catch{}}document.addEventListener('pgfc-admin-route',e=>{route=e.detail;sync()});onAuthStateChanged(auth,()=>sync());
 </script>
-</body>
+<style id="pgfc432">[hidden]{display:none!important}#pgfcBottomNav{position:sticky;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:6px 4px max(6px,env(safe-area-inset-bottom));background:var(--base,#10233b);border:1px solid var(--line);border-radius:12px;margin-top:12px}#pgfcBottomNav button{min-width:0;margin:0;padding:5px 1px;font-size:20px;line-height:1.1;border:0;background:transparent;box-shadow:none}#pgfcBottomNav span{display:block;font-size:11px;margin-top:4px}#pgfcBottomNav [aria-current=page]{color:var(--gold);background:#60a5fa20}#view .panel{padding:12px;margin-bottom:8px}#view input,#view select,#view textarea{max-width:100%;box-sizing:border-box}#view .minimal-row{min-height:44px;padding:7px 10px}#view .minimal-icon{width:28px;height:28px}footer{padding:8px;font-size:11px}footer br+br{display:none}#status:empty{display:none}#view{min-width:0;overflow-wrap:anywhere}</style></body>
 
 </html>
