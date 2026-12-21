@@ -10,7 +10,7 @@ content="width=device-width, initial-scale=1">
 
 <meta name="theme-color" content="#0B1930">
 
-<title>PGFC Royal Liquid Glass V4.3.0</title>
+<title>PGFC Royal Liquid Glass V4.3.1</title>
 
 <style>
 
@@ -414,7 +414,7 @@ footer {
 }
 
 
-/* V4.3.0 sidebar */
+/* V4.3.1 sidebar */
 .layout{grid-template-columns: minmax(245px,280px) minmax(0,1fr)}
 #nav{padding:16px;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
 #nav button{white-space:normal;overflow-wrap:anywhere;padding:12px;min-height:44px}
@@ -671,7 +671,7 @@ input[type=file]{width:100%;max-width:100%;min-width:0;box-sizing:border-box;} .
 
   <main>
 
-<button id="adminBack" type="button" hidden>‹ Dashboard</button><h1 id="heading"></h1>
+<button id="adminBack" type="button" hidden>‹ Home</button><h1 id="heading"></h1>
 
     <div id="view"></div>
 
@@ -697,7 +697,7 @@ input[type=file]{width:100%;max-width:100%;min-width:0;box-sizing:border-box;} .
 
   <br>
 
-  Royal Liquid Glass V4.3.0
+  Royal Liquid Glass V4.3.1
 
   <br><br>
 
@@ -1241,7 +1241,7 @@ onAuthStateChanged(auth, async user => {
       "Administrator access verified."
     );
 
-    await openModule("dashboard");
+    await openModule("home");
 
   } catch (error) {
 
@@ -1392,6 +1392,7 @@ const moduleIcons = {
 // =====================================
 
 const menu = {
+ home: "Home", quickPost: "New Post",
   homeSlider: "Home Live Slider",
   mediaManager: "Media Manager",
 
@@ -1505,7 +1506,7 @@ const moduleSearch = $("pgfcModuleSearch");
 const moduleResults = $("pgfcModuleResults");
 const searchDialog=el('dialog',undefined,document.body);searchDialog.id='adminSearchDialog';searchDialog.setAttribute('aria-label','Search admin modules');
 btn(searchDialog,'Close',()=>searchDialog.close());searchDialog.append($('pgfcModuleFinder'));$('pgfcSocialShortcut').hidden=true;
-$('adminSearchToggle').onclick=()=>{requireAdmin();searchDialog.showModal();moduleSearch.focus();};$('adminBack').onclick=()=>openModule('dashboard').catch(fail);
+$('adminSearchToggle').onclick=()=>{requireAdmin();searchDialog.showModal();moduleSearch.focus();};$('adminBack').onclick=()=>openModule('home').catch(fail);
 
 const moduleAliases = {homeSlider:"home slide slider notice message सूचना फोटो मुख्यपृष्ठ",mediaManager:"upload photo video pdf imagekit media library",contactInfo:"phone mobile number email address whatsapp संपर्क",branding:"logo favicon image branding लोगो",socialMedia:"instagram snapchat whatsapp youtube facebook social links",members:"member people",content:"website publish",security:"activity logs"};
 function findModules(){
@@ -1539,7 +1540,7 @@ async function openModule(key) {
 
   view.replaceChildren();
 
-  $("heading").textContent = menu[key]; $("adminBack").hidden=key==="dashboard";
+  $("heading").textContent = menu[key]; $("adminBack").hidden=key==="home";
 
   for (const button of $("nav").querySelectorAll("button[data-key]")) {
 
@@ -1553,7 +1554,9 @@ async function openModule(key) {
 
   }
 
-  if (key === "dashboard") {
+  if(key==="home"){renderHome(view);return;}
+ if(key==="quickPost"){renderQuickPost(view,currentVersion);return;}
+ if (key === "dashboard") {
 
     await renderDashboard(
 
@@ -1606,10 +1609,14 @@ async function openModule(key) {
 // ROYAL ADMIN DASHBOARD
 // =====================================
 
-async function renderDashboard(view,currentVersion){
+function renderHome(view){
  requireAdmin(); const list=el('section',undefined,view);list.className='minimal-list';
- for(const [key,title] of Object.entries(menu)){if(key==='dashboard')continue;const b=btn(list,'',()=>openModule(key));b.className='minimal-row';const i=el('span',moduleIcons[key]||'•',b);i.className='minimal-icon';i.style.background=['#2563eb','#db2777','#059669','#7c3aed','#ea580c'][list.children.length%5];el('span',title,b);el('span','›',b).className='minimal-chevron';}
+ for(const [key,title] of Object.entries(menu)){if(key==='home')continue;const b=btn(list,'',()=>openModule(key));b.className='minimal-row';const i=el('span',moduleIcons[key]||'•',b);i.className='minimal-icon';i.style.background=['#2563eb','#db2777','#059669','#7c3aed','#ea580c'][list.children.length%5];el('span',title,b);el('span','›',b).className='minimal-chevron';}
 }
+
+async function renderDashboard(view,ver){requireAdmin();const panel=el('section',undefined,view);panel.className='panel';el('h2','Overview',panel);const grid=el('div',undefined,panel);grid.style.cssText='display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px';for(const key of ['members','events','gallery','news','applications','leadership']){const b=btn(grid,menu[key]+' · …',()=>openModule(key));getDocs(collection(db,key)).then(s=>{if(version===ver&&authorized)b.textContent=menu[key]+' · '+s.size}).catch(()=>{b.textContent=menu[key]+' · unavailable'});}btn(panel,'New Post',()=>openModule('quickPost'));btn(panel,'Home Live Slider',()=>openModule('homeSlider'));btn(panel,'Media Manager / Connection Test',()=>openModule('mediaManager'));btn(panel,'Recent Activity',()=>openModule('security'));}
+function renderQuickPost(view,ver){const uid=requireAdmin(),active=()=>authorized&&version===ver&&auth.currentUser?.uid===uid;const form=el('form',undefined,view);form.className='panel';el('h2','New Publication',form);const field=(label,type='text')=>{const x=el(type==='textarea'?'textarea':'input',undefined,el('label',label,form));if(type!=='textarea')x.type=type;return x};const title=field('Public Title'),body=field('Public Description / Content','textarea'),lang=el('select',undefined,el('label','Publication Language',form));for(const v of ['Marathi','English','Hindi'])el('option',v,lang).value=v;const date=field('Public Date','date');const now=new Date();date.value=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);const location=field('Public Location'),role=field('Public Designation'),url=field('Public Media URL (automatic or existing HTTPS URL)','url');pgfcMediaPicker(form,url,'Gallery',ver,true);const poster=field('Custom video thumbnail URL (optional)','url');pgfcMediaPicker(form,poster,'Gallery',ver,false);const file=field('Or select file for automatic upload on Publish','file');file.accept='image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm,.mov,.mp4';const destinations=el('fieldset',undefined,form);el('legend','Publish to',destinations);const choices={};for(const k of ['gallery','news','events','homeSlider']){const l=el('label',undefined,destinations),c=el('input',undefined,l);c.type='checkbox';c.style.width='auto';c.checked=k==='gallery';l.append(' '+menu[k]);choices[k]=c;}const consent=field('I confirm public publication and media consent','checkbox');consent.style.width='auto';const msg=el('p','Ready',form);msg.setAttribute('role','status');const publish=el('button','Upload & Publish',form);publish.type='submit';let busy=false;form.onsubmit=async e=>{e.preventDefault();if(busy||!active())return;busy=true;publish.disabled=true;try{if(!consent.checked)throw Error('Confirm publication consent');const keys=Object.keys(choices).filter(k=>choices[k].checked);if(!keys.length)throw Error('Select a destination');if(!title.value.trim())throw Error('Enter public title');if(file.files[0]&&!url.value){const f=pgfcUploadFile(file.files[0]),limits={'image/jpeg':10,'image/png':10,'image/webp':10,'video/mp4':100,'video/quicktime':100,'video/webm':100};if(!limits[f.type]||f.size>limits[f.type]*(f.type.startsWith('video/')?1000000:1048576))throw Error('Unsupported file type or size');const data=new FormData();data.set('file',f);data.set('folder','Gallery');data.set('consent','true');const r=await pgfcUploadRequest('https://pgfc-media-api.pgfc-official-2023.workers.dev/upload',await auth.currentUser.getIdToken(),data,msg);url.value=r.file.url;file.value='';}if(!active())throw Error('Session changed');const media=url.value.trim();if(media){const u=new URL(media);if(u.protocol!=='https:'||u.username||u.password||!['ik.imagekit.io','pgfc-official.in'].includes(u.hostname))throw Error('Use public ImageKit or PGFC media');}if(keys.includes('gallery')&&!media)throw Error('Gallery requires media');const isVideo=media&&/\.(mp4|mov|webm)$/i.test(new URL(media).pathname);let imageUrl=media;if(poster.value){const u=new URL(media),p=new URL(poster.value);if(!isVideo||p.protocol!=='https:')throw Error('Thumbnail requires video and HTTPS image');u.hash=new URLSearchParams({'pgfc-poster':p.href}).toString();imageUrl=u.href;}const payload={title:title.value.trim(),body:body.value.trim(),language:lang.value,date:date.value,location:location.value.trim(),role:role.value.trim(),consent:true,...(media?{imageUrl}:{})};const batch=writeBatch(db);for(const k of keys){if(k==='homeSlider')continue;pgfcValidatePublic(payload,k);const ref=doc(collection(db,k));batch.set(ref,{name:payload.title,title:payload.title,description:payload.body,url:media,type:isVideo?'video':'photo',consent:true,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),createdBy:uid,updatedBy:uid});batch.set(doc(db,pgfcPublicModules[k],ref.id),{...payload,published:true,publishedAt:serverTimestamp()});batch.set(doc(collection(db,'activity')),{actor:uid,module:k,action:'publish',target:ref.id,createdAt:serverTimestamp()});}if(keys.includes('homeSlider')){const ref=doc(db,'public_settings','pgfc_home_slider'),snap=await getDoc(ref),old=snap.exists()?sliderValidate(JSON.parse(snap.data().body)):{seconds:5,slides:[]};old.slides.push({title:payload.title,text:payload.body,url:media,type:isVideo?'video':'photo',language:'all'});const data=JSON.stringify(sliderValidate(old));if(data.length>20000)throw Error('Slider too long');batch.set(ref,{title:'PGFC Home Slider',body:data,published:true,publishedAt:serverTimestamp()});batch.set(doc(collection(db,'activity')),{actor:uid,module:'settings',action:'Published home slider',target:'pgfc_home_slider',createdAt:serverTimestamp()});}if(!active())throw Error('Session changed');await batch.commit();msg.textContent='Published successfully';publish.textContent='Published';consent.checked=false;}catch(err){msg.textContent=err.message+' — uploaded URL retained for retry.';}finally{busy=false;publish.disabled=false;}};}
+
 // PGFC V3.0 PART 4 END
 
 // PGFC V3.0 PART 5 START
@@ -5338,7 +5345,7 @@ console.info(
 // ==========================================
 
 function sliderValidate(raw){if(!raw||!Array.isArray(raw.slides)||raw.slides.length>10)throw Error('Maximum 10 slides');return {seconds:Math.max(3,Math.min(30,Number(raw.seconds)||5)),slides:raw.slides.map(s=>{const title=String(s.title||'').trim(),text=String(s.text||'').trim(),url=String(s.url||'').trim(),type=s.type==='video'?'video':'photo',language=['mr','en','hi','all'].includes(s.language)?s.language:'all';if(title.length>150||text.length>1000||url.length>2048||(!title&&!text&&!url))throw Error('Invalid slide content');if(url){const u=new URL(url);if(u.protocol!=='https:'||u.username||u.password||!['ik.imagekit.io','pgfc-official.in'].includes(u.hostname))throw Error('Use HTTPS ImageKit or PGFC media URL');}return {title,text,url,type,language};})};}
-async function renderHomeSlider(view,ver){const uid=requireAdmin(),active=()=>authorized&&version===ver&&auth.currentUser?.uid===uid,ref=doc(db,'public_settings','pgfc_home_slider');const form=el('form',undefined,view);form.className='panel';el('h2','Home Live Slider',form);el('p','Up to 10 slides. Top to bottom is display order. Blank media URL creates a text-only slide. Publish only public, consented content.',form);const speed=el('input',undefined,el('label','Seconds per slide (3–30)',form));speed.type='number';speed.min=3;speed.max=30;speed.value=5;const list=el('div',undefined,form);let rows=[];function add(s={}){if(rows.length>=10)return;const panel=el('div',undefined,list);panel.className='panel';const fields={};for(const [key,label] of [['title','Title'],['text','Message / Notice'],['url','Public media URL']]){const input=el(key==='text'?'textarea':'input',undefined,el('label',label,panel));input.value=s[key]||'';input.maxLength=key==='title'?150:key==='text'?1000:2048;fields[key]=input;if(key==='url')pgfcMediaPicker(panel,input,'Gallery',ver,true);}for(const [key,opts] of [['type',['photo','video']],['language',['all','mr','en','hi']]]){const input=el('select',undefined,el('label',key,panel));for(const v of opts){const o=el('option',v,input);o.value=v;}input.value=s[key]||opts[0];fields[key]=input;}const row={panel,fields};rows.push(row);btn(panel,'Remove slide',()=>{rows=rows.filter(r=>r!==row);panel.remove()});btn(panel,'Move up',()=>{const i=rows.indexOf(row);if(i>0){list.insertBefore(panel,rows[i-1].panel);[rows[i-1],rows[i]]=[rows[i],rows[i-1]];}});}
+async function renderHomeSlider(view,ver){const uid=requireAdmin(),active=()=>authorized&&version===ver&&auth.currentUser?.uid===uid,ref=doc(db,'public_settings','pgfc_home_slider');const form=el('form',undefined,view);form.className='panel';el('h2','Home Live Slider',form);el('p','Up to 10 slides. Top to bottom is display order. Blank media URL creates a text-only slide. Publish only public, consented content.',form);const speed=el('input',undefined,el('label','Seconds per slide (3–30)',form));speed.type='number';speed.min=3;speed.max=30;speed.value=5;const list=el('div',undefined,form);let rows=[];function add(s={}){if(rows.length>=10)return;const panel=el('div',undefined,list);panel.className='panel';const fields={};for(const [key,label] of [['title','Title'],['text','Message / Notice'],['url','Public media URL']]){const input=el(key==='text'?'textarea':'input',undefined,el('label',label,panel));input.value=s[key]||'';input.maxLength=key==='title'?150:key==='text'?1000:2048;fields[key]=input;if(key==='url')pgfcMediaPicker(panel,input,'Gallery',ver,true);}for(const [key,opts] of [['type',['photo','video']],['language',['all','mr','en','hi']]]){const input=el('select',undefined,el('label',key,panel));for(const v of opts){const o=el('option',v,input);o.value=v;}input.value=s[key]||opts[0];fields[key]=input;}fields.url.addEventListener('change',()=>{try{fields.type.value=/\.(mp4|mov|webm)$/i.test(new URL(fields.url.value).pathname)?'video':'photo';}catch{}});const row={panel,fields};rows.push(row);btn(panel,'Remove slide',()=>{rows=rows.filter(r=>r!==row);panel.remove()});btn(panel,'Move up',()=>{const i=rows.indexOf(row);if(i>0){list.insertBefore(panel,rows[i-1].panel);[rows[i-1],rows[i]]=[rows[i],rows[i-1]];}});}
 const addButton=btn(form,'Add slide',()=>add());const approval=el('input',undefined,el('label','Approve all content for public publication',form));approval.type='checkbox';approval.style.cssText='width:auto;display:inline-block';const save=el('button','Save & Publish',form);save.type='submit';save.disabled=true;const remove=btn(form,'Unpublish slider',()=>commit(true));remove.disabled=true;const msg=el('p','Loading…',form);let busy=false;try{const snap=await getDoc(ref);if(!active())return;if(snap.exists()){const data=sliderValidate(JSON.parse(snap.data().body));speed.value=data.seconds;data.slides.forEach(add);}save.disabled=remove.disabled=false;msg.textContent='Ready';}catch(e){msg.textContent=e.message;return;}
 async function commit(unpublish){if(!active()||busy)return;if(unpublish&&!confirm('Unpublish all slider content?'))return;busy=true;save.disabled=remove.disabled=true;try{requireAdmin();const batch=writeBatch(db);if(unpublish){const snap=await getDoc(ref);if(!snap.exists())throw Error('No published slider');batch.update(ref,{published:false});}else{if(!approval.checked)throw Error('Confirm public publication');if(!rows.length)throw Error('Add at least one slide or use Unpublish');const data=sliderValidate({seconds:speed.value,slides:rows.map(r=>Object.fromEntries(Object.entries(r.fields).map(([k,v])=>[k,v.value])))});const body=JSON.stringify(data);if(body.length>20000)throw Error('Total slider content exceeds 20,000 characters');batch.set(ref,{title:'PGFC Home Slider',body,published:true,publishedAt:serverTimestamp()});}batch.set(doc(collection(db,'activity')),{actor:uid,module:'settings',action:unpublish?'Unpublished home slider':'Published home slider',target:'pgfc_home_slider',createdAt:serverTimestamp()});if(!active())return;await batch.commit();if(active()){msg.textContent=unpublish?'Unpublished':'Published successfully';approval.checked=false;}}catch(e){if(active())msg.textContent=e.message;}finally{busy=false;if(active())save.disabled=remove.disabled=false;}}form.onsubmit=e=>{e.preventDefault();commit(false)};}
 
