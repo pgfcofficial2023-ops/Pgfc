@@ -3465,7 +3465,7 @@
 
             <!-- PGFC EMBLEM -->
 
-            <div class="hero-emblem">
+            <div class="royal-orbit-wrap"><div class="royal-orbit" aria-hidden="true"><i></i><i></i><i></i></div><div class="hero-emblem">
 
                 <div>
 
@@ -3481,7 +3481,7 @@
 
                     </span>
 
-                </div>
+                </div></div>
 
             </div>
 
@@ -22307,7 +22307,7 @@ button, select {
 
     <span>PGFC Royal Liquid Glass</span>
 
-    <span> • V5.2.2 • </span>
+    <span> • V5.2.3 • </span>
 
     <span>Est. 2023</span>
 
@@ -22340,7 +22340,7 @@ button, select {
 
     <h2 id="pgfcDiagnosticsTitle">
 
-        PGFC V5.2.2 Diagnostics
+        PGFC V5.2.3 Diagnostics
 
     </h2>
 
@@ -22396,7 +22396,7 @@ const RELEASE = Object.freeze({
 
     name: "PGFC Royal Liquid Glass",
 
-    version: "5.2.2",
+    version: "5.2.3",
 
     production: false,
 
@@ -24247,7 +24247,7 @@ function initializeFinalRelease() {
 
     console.info(
 
-        "PGFC Royal Liquid Glass V5.2.2",
+        "PGFC Royal Liquid Glass V5.2.3",
 
         "Final integration initialized."
 
@@ -24346,7 +24346,7 @@ const config={
 
 const app=getApps().find(a=>a.name==='PGFC-PUBLIC-V4')||initializeApp(config,'PGFC-PUBLIC-V4');
 const db=getFirestore(app), panels=[];
-for(const id of ['page-home','page-contact','pgfcV4Footer']){const host=document.getElementById(id);if(!host)continue;const panel=document.createElement('section');panel.className='pgfc-network';panel.hidden=true;const heading=document.createElement('h2'),links=document.createElement('div');links.className='pgfc-network-links';panel.append(heading,links);host.append(panel);panels.push({panel,heading,links});}
+for(const id of ['page-home']){const host=document.getElementById(id);if(!host)continue;const panel=document.createElement('section');panel.className='pgfc-network';panel.hidden=true;const heading=document.createElement('h2'),links=document.createElement('div');links.className='pgfc-network-links';panel.append(heading,links);host.append(panel);panels.push({panel,heading,links});}
 let values={};
 function render(){const lang=document.documentElement.lang;const labels={mr:'PGFC सोबत जोडा',en:'Connect with PGFC',hi:'PGFC से जुड़ें'};for(const {panel,heading,links} of panels){heading.textContent=labels[lang]||labels.mr;links.replaceChildren();for(const key of Object.keys(platforms)){const value=values[key];const enabled=typeof value==='string'&&valid(key,value);const a=document.createElement(enabled?'a':'button');if(enabled){a.href=value;a.target='_blank';a.rel='noopener noreferrer';}else{a.type='button';a.onclick=()=>alert(lang==='mr'?'लिंक अद्याप उपलब्ध नाही':lang==='hi'?'लिंक अभी उपलब्ध नहीं है':'Link not available yet');}const icon=document.createElement('img');icon.src='https://cdn.simpleicons.org/'+key+'/'+({whatsapp:'25D366',instagram:'E4405F',snapchat:'FFFC00',youtube:'FF0000',facebook:'0866FF'}[key]);icon.alt='';icon.onerror=()=>{icon.remove();};a.append(icon,document.createTextNode(platforms[key][0]));links.append(a);}panel.hidden=!links.childElementCount;}}
 new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
@@ -24362,7 +24362,7 @@ let contact=profileDefaults.contact, branding=profileDefaults.branding;
 const originalLinks=new WeakMap();
 function applyContact(){for(const a of document.querySelectorAll('a[href]')){let kind=originalLinks.get(a);if(!kind){const href=a.getAttribute('href');kind=href==='tel:+918799940028'?'phone':href==='mailto:pgfc.official.2023@gmail.com'?'email':href==='https://wa.me/918799940028'?'whatsapp':null;if(kind)originalLinks.set(a,kind);}if(!kind)continue;const v=contact[kind];a.hidden=!v;if(!v)continue;const href=kind==='phone'?'tel:'+v:kind==='email'?'mailto:'+v:'https://wa.me/'+v.replace(/^\+/,'');if(a.getAttribute('href')!==href)a.setAttribute('href',href);if(a.id==='publicContactPhone'||a.id==='publicContactEmail'||a.textContent.includes('@gmail.com')||a.dataset.pgfcContactText==='1'){a.dataset.pgfcContactText='1';if(a.textContent!==v)a.textContent=v;}}
  for(const panel of extraPanels){const lang=document.documentElement.lang;const labels=lang==='en'?['Alternate phone','Office address','WhatsApp']:lang==='hi'?['वैकल्पिक नंबर','कार्यालय का पता','WhatsApp']:['पर्यायी क्रमांक','कार्यालयाचा पत्ता','WhatsApp'];const signature=JSON.stringify([contact,lang]);if(panel.dataset.signature===signature)continue;panel.dataset.signature=signature;panel.replaceChildren();for(const [i,k] of ['alternate','address','whatsapp'].entries()){if(!contact[k])continue;const row=document.createElement('p');row.append(labels[i]+': ');if(k==='address')row.append(contact[k]);else{const a=document.createElement('a');a.href=k==='alternate'?'tel:'+contact[k]:'https://wa.me/'+contact[k].slice(1);a.textContent=contact[k];row.append(a);}panel.append(row);}panel.hidden=!panel.childElementCount;}}
-const extraPanels=[];for(const id of ['page-home','page-contact','pgfcV4Footer']){const host=document.getElementById(id);if(host){const panel=document.createElement('div');panel.className='pgfc-network';host.append(panel);extraPanels.push(panel);}}
+const extraPanels=[];for(const id of ['page-contact']){const host=document.getElementById(id);if(host){const panel=document.createElement('div');panel.className='pgfc-contact-extra';host.append(panel);extraPanels.push(panel);}}
 function applyBranding(){for(const host of document.querySelectorAll('.brand-logo,.hero-emblem,#pgfcFooterLogo,.menu-brand-logo'))profileImage(host,branding.logo);profileIcon(branding.favicon||branding.logo);}
 for(const kind of ['contact','branding'])onSnapshot(query(collection(db,'public_settings'),where(documentId(),'==','pgfc_'+kind+'_profile'),where('published','==',true)),snap=>{let v=profileDefaults[kind];try{if(!snap.empty)v=profileParse(kind,snap.docs[0].data().body);}catch{}if(kind==='contact'){contact=v;applyContact();}else{branding=v;applyBranding();}},error=>{console.warn('PGFC public profile',kind,error.code);if(kind==='branding')applyBranding();});
 applyBranding();
@@ -24425,4 +24425,4 @@ function scan(){for(const card of host.querySelectorAll('[data-post-id]'))setup(
 </script>
 <style>
 #pgfcCompactCounts{margin:6px 0;gap:6px}#pgfcCompactCounts button{padding:4px 2px;gap:0;border-radius:10px;min-height:40px}#pgfcCompactCounts strong{font-size:1rem;line-height:1.2}#pgfcCompactCounts span{font-size:.72rem}#galleryTabs{margin:6px 0;gap:4px}#galleryTabs button{padding:6px 2px;gap:3px;border-radius:10px;font-size:.8rem}#galleryTabs svg,.pgfc-action-row svg{width:22px;height:22px;flex:none}.pgfc-action-row button{display:inline-flex;align-items:center;gap:4px;border:0;background:transparent;min-height:44px;padding:6px}.pgfc-action-row .is-liked{color:#ef4444}.pgfc-action-row .is-liked svg{fill:#ef4444}#page-gallery .public-toolbar{display:none}dialog.pgfc-comment-list{position:fixed;inset:auto 0 0 auto;margin:0;width:min(440px,100%);height:100dvh;max-height:100dvh;max-width:100%;padding:18px;border:1px solid var(--glass-border);background:var(--bg-primary,#0b1930);color:var(--text-primary,#fff);overflow:auto;border-radius:18px 0 0 18px}dialog.pgfc-comment-list::backdrop{background:#0008}dialog.pgfc-comment-list header{position:sticky;top:0;background:inherit;display:flex;justify-content:space-between;align-items:center;padding:8px 0;z-index:1}.pgfc-comment-item{padding:12px 0;border-bottom:1px solid #64748b55}.pgfc-comment-item button{margin:4px 4px 0 0}@media(max-width:600px){dialog.pgfc-comment-list{width:100%;height:72dvh;border-radius:20px 20px 0 0}}#pgfcPhotoViewer .pv-stage{touch-action:none;overscroll-behavior:contain}
-</style><script>document.getElementById('pgfcCompactCounts').addEventListener('click',e=>{const b=e.target.closest('[data-count-filter]');if(b)document.querySelector('#galleryTabs [data-gallery-filter="'+b.dataset.countFilter+'"]').click()});</script></body></html>
+</style><script>document.getElementById('pgfcCompactCounts').addEventListener('click',e=>{const b=e.target.closest('[data-count-filter]');if(b)document.querySelector('#galleryTabs [data-gallery-filter="'+b.dataset.countFilter+'"]').click()});</script><style id="pgfc523">#page-home .royal-orbit-wrap{position:relative;isolation:isolate;display:grid;place-items:center;width:min(100%,290px);height:240px;margin:0 auto 12px;perspective:700px}#page-home .hero-emblem{margin:0;z-index:2;box-shadow:0 12px 28px #0006,0 0 30px #38bdf866;background:#050a12;border:2px solid #93c5fd}#page-home .hero-emblem:before,#page-home .hero-emblem:after{content:none!important}.royal-orbit{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse,#38bdf84d,transparent 70%);pointer-events:none}.royal-orbit i{position:absolute;width:82%;height:46%;border:2px solid #60a5fa;border-radius:50%;box-shadow:0 0 14px #38bdf877;transform:rotate(-28deg)}.royal-orbit i:nth-child(2){transform:rotate(28deg);border-color:#818cf8}.royal-orbit i:nth-child(3){width:70%;height:82%;border:1px solid #93c5fd88;animation:orbit523 6s ease-in-out infinite}@keyframes orbit523{50%{transform:rotateY(35deg) rotateZ(20deg);opacity:.6}}#page-home .pgfc-network{padding:12px;margin:12px auto;max-width:650px;text-align:center}#page-home .pgfc-network-links{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}#page-home .pgfc-network-links a,#page-home .pgfc-network-links button{min-width:0;width:100%;padding:6px 1px;font-size:clamp(8px,2.4vw,11px);overflow-wrap:anywhere;box-sizing:border-box;gap:4px}#page-home .pgfc-network-links img{width:clamp(22px,7vw,34px);height:clamp(22px,7vw,34px)}#royalSlider{padding:10px;margin:12px auto}#royalStage{min-height:160px}#royalControls{margin-top:6px}@media(prefers-reduced-motion:reduce){.royal-orbit i,#page-home .hero-emblem{animation:none!important}}</style></body></html>
